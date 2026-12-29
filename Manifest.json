@@ -1,0 +1,8 @@
+{
+  "name": "Cairo Dialer",
+  "short_name": "Cairo Dialer",
+  "start_url": "cairo_dialer-v2.html",
+  "display": "standalone",
+  "background_color": "#0b1018",
+  "theme_color": "#38bdf8"
+}
