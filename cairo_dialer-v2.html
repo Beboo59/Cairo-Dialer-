@@ -333,12 +333,15 @@
   .quick-add-bar { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; display: grid; grid-template-columns: repeat(7, minmax(110px, 1fr)) auto; gap: 8px; align-items: center; }
 
   .sheet-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; margin-bottom: 8px; }
-  table.sets-table { width: 100%; min-width: 1060px; border-collapse: collapse; font-size: 0.86rem; }
+  table.sets-table { width: 100%; min-width: 1080px; border-collapse: collapse; font-size: 0.86rem; }
   .sets-table th { background: #12233d; color: #e2ecff; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); white-space: nowrap; }
   .sets-table td { padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   .sets-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
   .status-cell { display: flex; align-items: center; gap: 7px; }
   .cell-input, .cell-select { width: 100%; padding: 6px 8px !important; font-size: 0.83rem !important; border-radius: 7px !important; background: var(--panel-2) !important; }
+  .appt-btn { width: 100%; text-align: left; padding: 6px 9px !important; font-size: 0.8rem !important; border-radius: 7px !important; background: var(--panel-2) !important; border: 1px solid rgba(56, 189, 248, 0.25) !important; color: var(--text) !important; white-space: nowrap; }
+  .appt-btn:hover { border-color: var(--accent) !important; }
+  .appt-sub { display: block; font-size: 0.7rem; color: var(--accent); font-weight: 600; }
   .res-showed { border-color: rgba(34, 197, 94, 0.5) !important; color: #86efac !important; }
   .res-warn { border-color: rgba(245, 158, 11, 0.5) !important; color: #fcd34d !important; }
   .res-bad { border-color: rgba(239, 68, 68, 0.5) !important; color: #fca5a5 !important; }
@@ -353,11 +356,12 @@
 
   .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 12, 0.72); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
   .modal-backdrop.open { display: flex; }
-  .modal-card { width: 100%; max-width: 520px; background: var(--panel); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
+  .modal-card { width: 100%; max-width: 540px; background: var(--panel); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
   .modal-head { display: flex; justify-content: space-between; align-items: center; }
   .modal-head h2 { margin: 0; font-size: 1.08rem; }
   .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .modal-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .modal-preview { background: var(--panel-2); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 9px; padding: 9px 12px; font-size: 0.84rem; color: #7dd3fc; font-weight: 600; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
   @media (max-width: 1050px) { .quick-add-bar { grid-template-columns: repeat(2, 1fr); } }
@@ -552,7 +556,7 @@
       <header>
         <div>
           <h1>Set Tracker</h1>
-          <div class="sub">Sheet-speed tracking with Hub-style filters, 3 time sections &amp; status tracking — saved locally + CSV import/export.</div>
+          <div class="sub">Sections update strictly by Appointment Date (Cairo) · Booking Date defaults to today.</div>
         </div>
         <div class="controls">
           <input id="setSearch" type="search" placeholder="Search lead or email..." />
@@ -564,9 +568,9 @@
 
       <div class="summary">
         <div class="card"><div class="k">📊 Total Sets</div><div class="v" id="setTotalCount">0</div></div>
-        <div class="card"><div class="k">🎯 Showed (All)</div><div class="v" id="setQualCount">0</div></div>
-        <div class="card"><div class="k">⚠️ Missed / No Results</div><div class="v" id="setBadCount">0</div></div>
-        <div class="card"><div class="k">🔄 Rescheduled</div><div class="v" id="setPendingCount">0</div></div>
+        <div class="card"><div class="k">✅ Showed (All)</div><div class="v" id="setQualCount">0</div></div>
+        <div class="card"><div class="k">⏰ Missed / No Results</div><div class="v" id="setBadCount">0</div></div>
+        <div class="card"><div class="k">🔁 Rescheduled</div><div class="v" id="setPendingCount">0</div></div>
       </div>
 
       <div class="filter-bar">
@@ -588,13 +592,13 @@
         <div class="filter-row" id="filterResult">
           <span class="filter-label">Status</span>
           <button type="button" class="chip-btn active" data-val="All">All</button>
-          <button type="button" class="chip-btn" data-val="Showed">Showed</button>
-          <button type="button" class="chip-btn" data-val="Showed Qualified">Showed Qualified</button>
-          <button type="button" class="chip-btn" data-val="Showed Disqualified">Showed Disqualified</button>
-          <button type="button" class="chip-btn" data-val="Missed by us">Missed by us</button>
-          <button type="button" class="chip-btn" data-val="Showed but no results yet">Showed but no results yet</button>
-          <button type="button" class="chip-btn" data-val="No results yet">No results yet</button>
-          <button type="button" class="chip-btn" data-val="Rescheduled">Rescheduled</button>
+          <button type="button" class="chip-btn" data-val="Showed">✅ Showed</button>
+          <button type="button" class="chip-btn" data-val="Showed Qualified">🌟 Showed Qualified</button>
+          <button type="button" class="chip-btn" data-val="Showed Disqualified">🚫 Showed Disqualified</button>
+          <button type="button" class="chip-btn" data-val="Missed by us">⏰ Missed by us</button>
+          <button type="button" class="chip-btn" data-val="Showed but no results yet">🔎 Showed but no results yet</button>
+          <button type="button" class="chip-btn" data-val="No results yet">⏳ No results yet</button>
+          <button type="button" class="chip-btn" data-val="Rescheduled">🔁 Rescheduled</button>
         </div>
       </div>
 
@@ -614,15 +618,18 @@
           <option value="SmoothSpine">SmoothSpine</option>
         </select>
         <select id="newResult" aria-label="Status">
-          <option value="No results yet" selected>No results yet</option>
-          <option value="Showed">Showed</option>
-          <option value="Showed Qualified">Showed Qualified</option>
-          <option value="Showed Disqualified">Showed Disqualified</option>
-          <option value="Missed by us">Missed by us</option>
-          <option value="Showed but no results yet">Showed but no results yet</option>
-          <option value="Rescheduled">Rescheduled</option>
+          <option value="No results yet" selected>⏳ No results yet</option>
+          <option value="Showed">✅ Showed</option>
+          <option value="Showed Qualified">🌟 Showed Qualified</option>
+          <option value="Showed Disqualified">🚫 Showed Disqualified</option>
+          <option value="Missed by us">⏰ Missed by us</option>
+          <option value="Showed but no results yet">🔎 Showed but no results yet</option>
+          <option value="Rescheduled">🔁 Rescheduled</option>
         </select>
-        <input id="newApptDate" type="date" aria-label="Appointment Date" />
+        <button type="button" class="appt-btn" id="newApptPickerBtn">
+          📅 Set Appt Time
+          <span class="appt-sub" id="newApptLabel">Not set</span>
+        </button>
         <button type="submit" class="primary">+ Add Set</button>
       </form>
 
@@ -640,7 +647,7 @@
               <th>Email</th>
               <th>Booking Type</th>
               <th>Lead Source</th>
-              <th>Appointment Date</th>
+              <th>Appointment</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -662,7 +669,7 @@
               <th>Email</th>
               <th>Booking Type</th>
               <th>Lead Source</th>
-              <th>Appointment Date</th>
+              <th>Appointment</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -684,7 +691,7 @@
               <th>Email</th>
               <th>Booking Type</th>
               <th>Lead Source</th>
-              <th>Appointment Date</th>
+              <th>Appointment</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -695,6 +702,7 @@
   </div>
 </div>
 
+<!-- Edit Callback Modal -->
 <div class="modal-backdrop" id="editModal" aria-hidden="true">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
     <div class="modal-head">
@@ -733,6 +741,36 @@
     <div class="modal-actions">
       <button type="button" class="small-btn" id="editCancelBtn">Cancel</button>
       <button type="button" class="small-btn primary" id="editSaveBtn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Date, Time & Timezone Modal (Callbacks style) -->
+<div class="modal-backdrop" id="apptModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="apptModalTitle">
+    <div class="modal-head">
+      <h2 id="apptModalTitle">Appointment Date, Time &amp; Timezone</h2>
+      <button type="button" class="small-btn" id="apptCloseBtn">✕</button>
+    </div>
+    <div class="modal-grid-3">
+      <div>
+        <label for="apptDate">Date</label><br />
+        <input id="apptDate" type="date" style="width:100%;margin-top:4px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 9px;" />
+      </div>
+      <div>
+        <label for="apptTime">Prospect Time</label><br />
+        <input id="apptTime" type="time" style="width:100%;margin-top:4px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 9px;" />
+      </div>
+      <div>
+        <label for="apptTz">Prospect Timezone</label><br />
+        <input id="apptTz" type="text" list="editTzDatalist" placeholder="EST" style="width:100%;margin-top:4px;" />
+      </div>
+    </div>
+    <div class="modal-preview" id="apptCairoPreview">Cairo (EET): —</div>
+    <div class="modal-actions">
+      <button type="button" class="small-btn danger-soft" id="apptClearBtn">Clear</button>
+      <button type="button" class="small-btn" id="apptCancelBtn">Cancel</button>
+      <button type="button" class="small-btn primary" id="apptSaveBtn">Save Appointment</button>
     </div>
   </div>
 </div>
@@ -1280,8 +1318,18 @@ const RESULTS = [
   "No results yet",
   "Rescheduled"
 ];
+const STATUS_META = {
+  "Showed": { emoji: "✅", dot: "glow-green", cls: "res-showed" },
+  "Showed Qualified": { emoji: "🌟", dot: "glow-green", cls: "res-showed" },
+  "Showed Disqualified": { emoji: "🚫", dot: "glow-amber", cls: "res-warn" },
+  "Missed by us": { emoji: "⏰", dot: "glow-red", cls: "res-bad" },
+  "Showed but no results yet": { emoji: "🔎", dot: "glow-amber", cls: "res-warn" },
+  "No results yet": { emoji: "⏳", dot: "glow-gray", cls: "" },
+  "Rescheduled": { emoji: "🔁", dot: "glow-blue", cls: "res-accent" }
+};
 let setsData = loadSets();
 let setFilters = { bookingType: "All", leadSource: "All", result: "All", q: "" };
+let draftNewAppt = null;
 
 function loadSets() { try { return JSON.parse(localStorage.getItem(SETS_KEY) || "[]"); } catch { return []; } }
 function saveSets() { localStorage.setItem(SETS_KEY, JSON.stringify(setsData)); pushDialerState(); }
@@ -1289,47 +1337,69 @@ function todayIsoDate() { return new Intl.DateTimeFormat("en-CA", { timeZone: "A
 
 function normalizeResult(res) {
   if (!res) return "No results yet";
-  const lower = String(res).trim().toLowerCase();
-  if (lower === "no result yet" || lower === "no results yet") return "No results yet";
-  if (lower === "reschedueled" || lower === "rescheduled") return "Rescheduled";
-  const found = RESULTS.find(r => r.toLowerCase() === lower);
+  const cleaned = String(res).replace(/^[✅🌟🚫⏰🔎⏳🔁]\s*/u, "").trim().toLowerCase();
+  if (cleaned === "no result yet" || cleaned === "no results yet") return "No results yet";
+  if (cleaned === "reschedueled" || cleaned === "rescheduled") return "Rescheduled";
+  const found = RESULTS.find(r => r.toLowerCase() === cleaned);
   return found || "No results yet";
 }
 function isShowedStatus(res) {
   const n = normalizeResult(res);
   return n === "Showed" || n === "Showed Qualified" || n === "Showed Disqualified" || n === "Showed but no results yet";
 }
-function resultClass(res) {
-  const n = normalizeResult(res);
-  if (n === "Showed" || n === "Showed Qualified") return "res-showed";
-  if (n === "Showed Disqualified" || n === "Showed but no results yet") return "res-warn";
-  if (n === "Missed by us") return "res-bad";
-  if (n === "Rescheduled") return "res-accent";
-  return "";
-}
+function resultClass(res) { return STATUS_META[normalizeResult(res)]?.cls || ""; }
 function statusDotHtml(res) {
   const n = normalizeResult(res);
-  if (n === "Showed" || n === "Showed Qualified") return `<span class="glow-dot glow-green" title="${escapeHtml(n)}"></span>`;
-  if (n === "Showed Disqualified" || n === "Showed but no results yet") return `<span class="glow-dot glow-amber" title="${escapeHtml(n)}"></span>`;
-  if (n === "Missed by us") return `<span class="glow-dot glow-red" title="Missed by us"></span>`;
-  if (n === "Rescheduled") return `<span class="glow-dot glow-blue" title="Rescheduled"></span>`;
-  return `<span class="glow-dot glow-gray" title="No results yet"></span>`;
+  const dot = STATUS_META[n]?.dot || "glow-gray";
+  return `<span class="glow-dot ${dot}" title="${escapeHtml(n)}"></span>`;
 }
+function formatApptSummary(appt) {
+  if (!appt || !appt.date) return "Not set";
+  const tz = getZoneByAbbr(appt.tz || "EST").abbr;
+  const timeStr = appt.time || "12:00";
+  const [hh, mm] = timeStr.split(":").map(Number);
+  const ampm = hh >= 12 ? "PM" : "AM";
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${appt.date} · ${String(h12).padStart(2,"0")}:${String(mm || 0).padStart(2,"0")} ${ampm} ${tz}`;
+}
+function computeCairoApptPreview(appt) {
+  if (!appt || !appt.date) return "Cairo (EET): Not set";
+  const [y, m, d] = appt.date.split("-").map(Number);
+  const [hh, mm] = (appt.time || "12:00").split(":").map(Number);
+  const zone = getZoneByAbbr(appt.tz || "EST");
+  const ampm = hh >= 12 ? "PM" : "AM";
+  const hour12 = hh % 12 === 0 ? 12 : hh % 12;
+  const cairoDate = convertProspectToCairoDate({ year: y, month: m - 1, day: d, hour12, minute: mm || 0, ampm, tzAbbr: zone.abbr });
+  return `Cairo (EET): ${formatDateTimeShort(cairoDate, "UTC")}`;
+}
+function updateNewApptButton() {
+  const lbl = document.getElementById("newApptLabel");
+  if (!lbl) return;
+  lbl.textContent = draftNewAppt?.date ? formatApptSummary(draftNewAppt) : "Not set";
+}
+
 function setRowHtml(s) {
   const resVal = normalizeResult(s.result);
+  const apptObj = s.appointment || (s.appointmentDate ? { date: s.appointmentDate, time: "12:00", tz: "EST" } : null);
   return `
     <tr data-id="${s.id}">
-      <td><div class="status-cell">${statusDotHtml(resVal)}<select class="cell-select ${resultClass(resVal)}" data-field="result">${RESULTS.map(r => `<option value="${r}" ${resVal === r ? "selected" : ""}>${r}</option>`).join("")}</select></div></td>
+      <td><div class="status-cell">${statusDotHtml(resVal)}<select class="cell-select ${resultClass(resVal)}" data-field="result">${RESULTS.map(r => `<option value="${r}" ${resVal === r ? "selected" : ""}>${STATUS_META[r].emoji} ${r}</option>`).join("")}</select></div></td>
       <td><input class="cell-input" type="date" data-field="bookingDate" value="${escapeHtml(s.bookingDate || "")}" /></td>
       <td><input class="cell-input" type="text" data-field="leadName" value="${escapeHtml(s.leadName || "")}" /></td>
       <td><input class="cell-input" type="text" data-field="email" value="${escapeHtml(s.email || "")}" /></td>
       <td><select class="cell-select" data-field="bookingType">${BOOKING_TYPES.map(bt => `<option value="${bt}" ${s.bookingType === bt ? "selected" : ""}>${bt}</option>`).join("")}</select></td>
       <td><select class="cell-select" data-field="leadSource">${LEAD_SOURCES.map(ls => `<option value="${ls}" ${s.leadSource === ls ? "selected" : ""}>${ls}</option>`).join("")}</select></td>
-      <td><input class="cell-input" type="date" data-field="appointmentDate" value="${escapeHtml(s.appointmentDate || "")}" /></td>
+      <td>
+        <button type="button" class="appt-btn" data-appt-edit="${s.id}">
+          ${escapeHtml(formatApptSummary(apptObj))}
+          <span class="appt-sub">${escapeHtml(computeCairoApptPreview(apptObj))}</span>
+        </button>
+      </td>
       <td style="white-space:nowrap;"><button type="button" class="small-btn primary" data-todo="${s.id}">To-Do</button> <button type="button" class="small-btn danger-soft" data-del-set="${s.id}">Del</button></td>
     </tr>
   `;
 }
+
 function renderSets() {
   const q = setFilters.q.trim().toLowerCase();
   const filtered = setsData.filter(s => {
@@ -1352,10 +1422,16 @@ function renderSets() {
   const upcoming = [], today = [], passed = [];
 
   for (const s of filtered) {
-    const targetDate = (s.appointmentDate || s.bookingDate || todayKey).trim();
-    if (targetDate > todayKey) upcoming.push(s);
-    else if (targetDate === todayKey) today.push(s);
-    else passed.push(s);
+    const apptDate = ((s.appointment && s.appointment.date) || s.appointmentDate || "").trim();
+    if (!apptDate) {
+      upcoming.push(s);
+    } else if (apptDate > todayKey) {
+      upcoming.push(s);
+    } else if (apptDate === todayKey) {
+      today.push(s);
+    } else {
+      passed.push(s);
+    }
   }
 
   const paintTbody = (tbodyId, countId, list, emptyMsg) => {
@@ -1373,6 +1449,78 @@ function renderSets() {
   paintTbody("setsTodayTbody", "countToday", today, "No sets happening today.");
   paintTbody("setsPassedTbody", "countPassed", passed, "No passed sets yet.");
 }
+
+// Appointment Modal Logic
+const apptModal = document.getElementById("apptModal");
+const apptDateInput = document.getElementById("apptDate");
+const apptTimeInput = document.getElementById("apptTime");
+const apptTzInput = document.getElementById("apptTz");
+const apptCairoPreview = document.getElementById("apptCairoPreview");
+let apptTargetSetId = null;
+
+function refreshApptPreview() {
+  apptCairoPreview.textContent = computeCairoApptPreview({
+    date: apptDateInput.value,
+    time: apptTimeInput.value,
+    tz: apptTzInput.value
+  });
+}
+function openApptModal(targetSetId, initialObj) {
+  apptTargetSetId = targetSetId;
+  apptDateInput.value = initialObj?.date || todayIsoDate();
+  apptTimeInput.value = initialObj?.time || "15:00";
+  apptTzInput.value = initialObj?.tz || "EST";
+  refreshApptPreview();
+  apptModal.classList.add("open");
+  apptModal.setAttribute("aria-hidden", "false");
+}
+function closeApptModal() {
+  apptTargetSetId = null;
+  apptModal.classList.remove("open");
+  apptModal.setAttribute("aria-hidden", "true");
+}
+document.getElementById("newApptPickerBtn").addEventListener("click", () => openApptModal("__NEW__", draftNewAppt));
+document.getElementById("apptCloseBtn").addEventListener("click", closeApptModal);
+document.getElementById("apptCancelBtn").addEventListener("click", closeApptModal);
+apptModal.addEventListener("click", e => { if (e.target === apptModal) closeApptModal(); });
+apptDateInput.addEventListener("input", refreshApptPreview);
+apptTimeInput.addEventListener("input", refreshApptPreview);
+apptTzInput.addEventListener("input", refreshApptPreview);
+document.getElementById("apptClearBtn").addEventListener("click", () => {
+  if (apptTargetSetId === "__NEW__") {
+    draftNewAppt = null;
+    updateNewApptButton();
+  } else if (apptTargetSetId) {
+    const item = setsData.find(s => s.id === apptTargetSetId);
+    if (item) {
+      item.appointment = null;
+      item.appointmentDate = "";
+      saveSets();
+      renderSets();
+    }
+  }
+  closeApptModal();
+});
+document.getElementById("apptSaveBtn").addEventListener("click", () => {
+  const val = {
+    date: apptDateInput.value || "",
+    time: apptTimeInput.value || "12:00",
+    tz: getZoneByAbbr(apptTzInput.value || "EST").abbr
+  };
+  if (apptTargetSetId === "__NEW__") {
+    draftNewAppt = val.date ? val : null;
+    updateNewApptButton();
+  } else if (apptTargetSetId) {
+    const item = setsData.find(s => s.id === apptTargetSetId);
+    if (item) {
+      item.appointment = val.date ? val : null;
+      item.appointmentDate = val.date || "";
+      saveSets();
+      renderSets();
+    }
+  }
+  closeApptModal();
+});
 
 function wireFilterGroup(containerId, key) {
   const el = document.getElementById(containerId);
@@ -1401,8 +1549,11 @@ document.getElementById("setAddForm").addEventListener("submit", e => {
     bookingType: document.getElementById("newBookingType").value,
     leadSource: document.getElementById("newLeadSource").value,
     result: normalizeResult(document.getElementById("newResult").value),
-    appointmentDate: document.getElementById("newApptDate").value || ""
+    appointment: draftNewAppt ? { ...draftNewAppt } : null,
+    appointmentDate: draftNewAppt?.date || ""
   });
+  draftNewAppt = null;
+  updateNewApptButton();
   saveSets();
   document.getElementById("newLeadName").value = "";
   document.getElementById("newLeadEmail").value = "";
@@ -1420,6 +1571,14 @@ function handleSetsChange(e) {
   renderSets();
 }
 function handleSetsClick(e) {
+  const apptBtn = e.target.closest("[data-appt-edit]");
+  if (apptBtn) {
+    const s = setsData.find(x => x.id === apptBtn.dataset.apptEdit);
+    if (!s) return;
+    const current = s.appointment || (s.appointmentDate ? { date: s.appointmentDate, time: "15:00", tz: "EST" } : null);
+    openApptModal(s.id, current);
+    return;
+  }
   const delBtn = e.target.closest("[data-del-set]");
   if (delBtn) { setsData = setsData.filter(s => s.id !== delBtn.dataset.delSet); saveSets(); renderSets(); return; }
   const todoBtn = e.target.closest("[data-todo]");
@@ -1441,9 +1600,12 @@ for (const id of ["setsUpcomingTbody", "setsTodayTbody", "setsPassedTbody"]) {
 
 function csvEscape(v) { const str = String(v ?? ""); return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str; }
 document.getElementById("exportCsvBtn").addEventListener("click", () => {
-  const headers = ["Status","Booking Date","Lead Name","Email","Booking Type","Lead Source","Appointment Date"];
+  const headers = ["Status","Booking Date","Lead Name","Email","Booking Type","Lead Source","Appointment Date","Appointment Time","Appointment TZ"];
   const lines = [headers.map(csvEscape).join(",")];
-  for (const s of setsData) lines.push([normalizeResult(s.result), s.bookingDate, s.leadName, s.email, s.bookingType, s.leadSource, s.appointmentDate].map(csvEscape).join(","));
+  for (const s of setsData) {
+    const appt = s.appointment || {};
+    lines.push([normalizeResult(s.result), s.bookingDate, s.leadName, s.email, s.bookingType, s.leadSource, appt.date || s.appointmentDate || "", appt.time || "", appt.tz || ""].map(csvEscape).join(","));
+  }
   const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1463,7 +1625,7 @@ importCsvInput.addEventListener("change", async () => {
   const startIdx = /booking\s*date|status/i.test(rows[0]) ? 1 : 0;
   for (let i = startIdx; i < rows.length; i++) {
     const cols = rows[i].split(",").map(c => c.trim().replace(/^"|"$/g, ""));
-    const hasStatusFirst = RESULTS.some(r => r.toLowerCase() === (cols[0] || "").toLowerCase()) || /no result/i.test(cols[0] || "");
+    const hasStatusFirst = RESULTS.some(r => r.toLowerCase() === normalizeResult(cols[0]).toLowerCase()) || /no result/i.test(cols[0] || "");
     const status = hasStatusFirst ? normalizeResult(cols[0]) : normalizeResult(cols[5]);
     const bookingDate = hasStatusFirst ? cols[1] : cols[0];
     const leadName = hasStatusFirst ? cols[2] : cols[1];
@@ -1471,6 +1633,8 @@ importCsvInput.addEventListener("change", async () => {
     const bookingType = hasStatusFirst ? cols[4] : cols[3];
     const leadSource = hasStatusFirst ? cols[5] : cols[4];
     const apptDate = hasStatusFirst ? cols[6] : cols[6];
+    const apptTime = cols[7] || "15:00";
+    const apptTz = cols[8] || "EST";
     if (!leadName) continue;
     setsData.unshift({
       id: String(Date.now() + i) + "-" + Math.random().toString(36).slice(2, 5),
@@ -1480,6 +1644,7 @@ importCsvInput.addEventListener("change", async () => {
       email: email || "",
       bookingType: BOOKING_TYPES.includes(bookingType) ? bookingType : "Manual Booking",
       leadSource: LEAD_SOURCES.includes(leadSource) ? leadSource : "HIKE",
+      appointment: apptDate ? { date: apptDate, time: apptTime, tz: getZoneByAbbr(apptTz).abbr } : null,
       appointmentDate: apptDate || ""
     });
   }
@@ -1517,6 +1682,7 @@ importCsvInput.addEventListener("change", async () => {
 })();
 
 document.getElementById("newBookingDate").value = todayIsoDate();
+updateNewApptButton();
 if ("Notification" in window && Notification.permission === "granted") notifyBtn.textContent = "Alerts: ON";
 renderCalendar();
 syncTimeInputsFromState();
