@@ -195,7 +195,8 @@
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
   .card .k { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
   .card .v { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
-  .section-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 20px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .section-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 20px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; justify-content: space-between; }
+  .section-count { font-size: 0.76rem; color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(56, 189, 248, 0.25); padding: 2px 8px; border-radius: 999px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 10px; }
   .zone-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px; }
   .zone-card.open { border-color: rgba(34, 197, 94, 0.35); background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), var(--panel) 55%); }
@@ -331,7 +332,7 @@
   .chip-btn.active { background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.45); color: var(--accent); }
   .quick-add-bar { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; display: grid; grid-template-columns: repeat(7, minmax(110px, 1fr)) auto; gap: 8px; align-items: center; }
 
-  .sheet-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+  .sheet-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; margin-bottom: 8px; }
   table.sets-table { width: 100%; min-width: 1060px; border-collapse: collapse; font-size: 0.86rem; }
   .sets-table th { background: #12233d; color: #e2ecff; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); white-space: nowrap; }
   .sets-table td { padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -339,10 +340,14 @@
   .status-cell { display: flex; align-items: center; gap: 7px; }
   .cell-input, .cell-select { width: 100%; padding: 6px 8px !important; font-size: 0.83rem !important; border-radius: 7px !important; background: var(--panel-2) !important; }
   .res-showed { border-color: rgba(34, 197, 94, 0.5) !important; color: #86efac !important; }
+  .res-warn { border-color: rgba(245, 158, 11, 0.5) !important; color: #fcd34d !important; }
   .res-bad { border-color: rgba(239, 68, 68, 0.5) !important; color: #fca5a5 !important; }
+  .res-accent { border-color: rgba(56, 189, 248, 0.45) !important; color: #7dd3fc !important; }
 
   .glow-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
   .glow-green { background: #22c55e; }
+  .glow-amber { background: #f59e0b; }
+  .glow-blue { background: #38bdf8; }
   .glow-red { background: #ef4444; }
   .glow-gray { background: #94a3b8; }
 
@@ -547,7 +552,7 @@
       <header>
         <div>
           <h1>Set Tracker</h1>
-          <div class="sub">Sheet-speed tracking with Hub-style filters &amp; Showed / No Show status — saved locally + CSV import/export.</div>
+          <div class="sub">Sheet-speed tracking with Hub-style filters, 3 time sections &amp; status tracking — saved locally + CSV import/export.</div>
         </div>
         <div class="controls">
           <input id="setSearch" type="search" placeholder="Search lead or email..." />
@@ -559,9 +564,9 @@
 
       <div class="summary">
         <div class="card"><div class="k">📊 Total Sets</div><div class="v" id="setTotalCount">0</div></div>
-        <div class="card"><div class="k">🎯 Showed</div><div class="v" id="setQualCount">0</div></div>
-        <div class="card"><div class="k">⚠️ No Show</div><div class="v" id="setBadCount">0</div></div>
-        <div class="card"><div class="k">⏳ No Result Yet</div><div class="v" id="setPendingCount">0</div></div>
+        <div class="card"><div class="k">🎯 Showed (All)</div><div class="v" id="setQualCount">0</div></div>
+        <div class="card"><div class="k">⚠️ Missed / No Results</div><div class="v" id="setBadCount">0</div></div>
+        <div class="card"><div class="k">🔄 Rescheduled</div><div class="v" id="setPendingCount">0</div></div>
       </div>
 
       <div class="filter-bar">
@@ -584,8 +589,12 @@
           <span class="filter-label">Status</span>
           <button type="button" class="chip-btn active" data-val="All">All</button>
           <button type="button" class="chip-btn" data-val="Showed">Showed</button>
-          <button type="button" class="chip-btn" data-val="No Show">No Show</button>
-          <button type="button" class="chip-btn" data-val="No result yet">No result yet</button>
+          <button type="button" class="chip-btn" data-val="Showed Qualified">Showed Qualified</button>
+          <button type="button" class="chip-btn" data-val="Showed Disqualified">Showed Disqualified</button>
+          <button type="button" class="chip-btn" data-val="Missed by us">Missed by us</button>
+          <button type="button" class="chip-btn" data-val="Showed but no results yet">Showed but no results yet</button>
+          <button type="button" class="chip-btn" data-val="No results yet">No results yet</button>
+          <button type="button" class="chip-btn" data-val="Rescheduled">Rescheduled</button>
         </div>
       </div>
 
@@ -605,14 +614,22 @@
           <option value="SmoothSpine">SmoothSpine</option>
         </select>
         <select id="newResult" aria-label="Status">
-          <option value="No result yet" selected>No result yet</option>
+          <option value="No results yet" selected>No results yet</option>
           <option value="Showed">Showed</option>
-          <option value="No Show">No Show</option>
+          <option value="Showed Qualified">Showed Qualified</option>
+          <option value="Showed Disqualified">Showed Disqualified</option>
+          <option value="Missed by us">Missed by us</option>
+          <option value="Showed but no results yet">Showed but no results yet</option>
+          <option value="Rescheduled">Rescheduled</option>
         </select>
         <input id="newApptDate" type="date" aria-label="Appointment Date" />
         <button type="submit" class="primary">+ Add Set</button>
       </form>
 
+      <div class="section-title">
+        <span>1. Upcoming</span>
+        <span class="section-count" id="countUpcoming">0</span>
+      </div>
       <div class="sheet-wrap">
         <table class="sets-table">
           <thead>
@@ -627,7 +644,51 @@
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody id="setsTbody"></tbody>
+          <tbody id="setsUpcomingTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-title">
+        <span>2. Happening Today</span>
+        <span class="section-count" id="countToday">0</span>
+      </div>
+      <div class="sheet-wrap">
+        <table class="sets-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Booking Date</th>
+              <th>Lead Name</th>
+              <th>Email</th>
+              <th>Booking Type</th>
+              <th>Lead Source</th>
+              <th>Appointment Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="setsTodayTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-title">
+        <span>3. Passed / Happened</span>
+        <span class="section-count" id="countPassed">0</span>
+      </div>
+      <div class="sheet-wrap">
+        <table class="sets-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Booking Date</th>
+              <th>Lead Name</th>
+              <th>Email</th>
+              <th>Booking Type</th>
+              <th>Lead Source</th>
+              <th>Appointment Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="setsPassedTbody"></tbody>
         </table>
       </div>
     </section>
@@ -829,13 +890,7 @@ function renderBestZonesCard(nowMin, openList) {
     .map(z => {
       const localMins = getLocalMinutesForCairoMinutes(nowMin, z.iana);
       const win = scoreDialWindow(localMins);
-      return {
-        abbr: z.abbr,
-        localTime: z.localNow,
-        score: win.score,
-        tag: win.tag,
-        safe: win.safe
-      };
+      return { abbr: z.abbr, localTime: z.localNow, score: win.score, tag: win.tag, safe: win.safe };
     })
     .filter(r => r.safe)
     .sort((a, b) => b.score - a.score);
@@ -888,10 +943,8 @@ function renderZones() {
     grouped.get(z.startLabel).push(z);
   }
 
-  const leftCol = [];
-  const rightCol = [];
-  let leftWeight = 0;
-  let rightWeight = 0;
+  const leftCol = [], rightCol = [];
+  let leftWeight = 0, rightWeight = 0;
 
   for (const [label, items] of grouped.entries()) {
     const countCls = items.length === 1 ? "count-1" : (items.length === 3 ? "count-3" : "");
@@ -904,19 +957,11 @@ function renderZones() {
       </div>
     `;
     const weight = items.length === 3 ? 2.1 : (items.length === 1 ? 1 : 1.3);
-    if (leftWeight <= rightWeight) {
-      leftCol.push(html);
-      leftWeight += weight;
-    } else {
-      rightCol.push(html);
-      rightWeight += weight;
-    }
+    if (leftWeight <= rightWeight) { leftCol.push(html); leftWeight += weight; }
+    else { rightCol.push(html); rightWeight += weight; }
   }
 
-  waitGroupsEl.innerHTML = `
-    <div class="wait-col">${leftCol.join("")}</div>
-    <div class="wait-col">${rightCol.join("")}</div>
-  `;
+  waitGroupsEl.innerHTML = `<div class="wait-col">${leftCol.join("")}</div><div class="wait-col">${rightCol.join("")}</div>`;
 }
 
 toggleAutoBtn.addEventListener("click", () => { const next = !autoSync; setAutoSyncState(next); if (next) syncFromLiveCairo(true); });
@@ -1048,12 +1093,7 @@ async function pullDialerState() {
   try {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/dialer_state?id=eq.${SYNC_ROW_ID}&select=callbacks,sets`,
-      {
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`
-        }
-      }
+      { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } }
     );
     if (!res.ok) return;
     const rows = await res.json();
@@ -1231,47 +1271,222 @@ notifyBtn.addEventListener("click", async () => { if (!("Notification" in window
 const SETS_KEY = "cairo_dialer_sets_v1";
 const BOOKING_TYPES = ["Live Transfer", "Manual Booking", "Booked Through Link"];
 const LEAD_SOURCES = ["HIKE", "Movesmethod", "SPNutrition", "SmoothSpine"];
-const RESULTS = ["No result yet", "Showed", "No Show"];
+const RESULTS = [
+  "Showed",
+  "Showed Qualified",
+  "Showed Disqualified",
+  "Missed by us",
+  "Showed but no results yet",
+  "No results yet",
+  "Rescheduled"
+];
 let setsData = loadSets();
 let setFilters = { bookingType: "All", leadSource: "All", result: "All", q: "" };
+
 function loadSets() { try { return JSON.parse(localStorage.getItem(SETS_KEY) || "[]"); } catch { return []; } }
 function saveSets() { localStorage.setItem(SETS_KEY, JSON.stringify(setsData)); pushDialerState(); }
 function todayIsoDate() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
-function resultClass(res) { return res === "Showed" ? "res-showed" : (res === "No Show" ? "res-bad" : ""); }
-function statusDotHtml(res) { return res === "Showed" ? `<span class="glow-dot glow-green" title="Showed"></span>` : (res === "No Show" ? `<span class="glow-dot glow-red" title="No Show"></span>` : `<span class="glow-dot glow-gray" title="No result yet"></span>`); }
+
+function normalizeResult(res) {
+  if (!res) return "No results yet";
+  const lower = String(res).trim().toLowerCase();
+  if (lower === "no result yet" || lower === "no results yet") return "No results yet";
+  if (lower === "reschedueled" || lower === "rescheduled") return "Rescheduled";
+  const found = RESULTS.find(r => r.toLowerCase() === lower);
+  return found || "No results yet";
+}
+function isShowedStatus(res) {
+  const n = normalizeResult(res);
+  return n === "Showed" || n === "Showed Qualified" || n === "Showed Disqualified" || n === "Showed but no results yet";
+}
+function resultClass(res) {
+  const n = normalizeResult(res);
+  if (n === "Showed" || n === "Showed Qualified") return "res-showed";
+  if (n === "Showed Disqualified" || n === "Showed but no results yet") return "res-warn";
+  if (n === "Missed by us") return "res-bad";
+  if (n === "Rescheduled") return "res-accent";
+  return "";
+}
+function statusDotHtml(res) {
+  const n = normalizeResult(res);
+  if (n === "Showed" || n === "Showed Qualified") return `<span class="glow-dot glow-green" title="${escapeHtml(n)}"></span>`;
+  if (n === "Showed Disqualified" || n === "Showed but no results yet") return `<span class="glow-dot glow-amber" title="${escapeHtml(n)}"></span>`;
+  if (n === "Missed by us") return `<span class="glow-dot glow-red" title="Missed by us"></span>`;
+  if (n === "Rescheduled") return `<span class="glow-dot glow-blue" title="Rescheduled"></span>`;
+  return `<span class="glow-dot glow-gray" title="No results yet"></span>`;
+}
+function setRowHtml(s) {
+  const resVal = normalizeResult(s.result);
+  return `
+    <tr data-id="${s.id}">
+      <td><div class="status-cell">${statusDotHtml(resVal)}<select class="cell-select ${resultClass(resVal)}" data-field="result">${RESULTS.map(r => `<option value="${r}" ${resVal === r ? "selected" : ""}>${r}</option>`).join("")}</select></div></td>
+      <td><input class="cell-input" type="date" data-field="bookingDate" value="${escapeHtml(s.bookingDate || "")}" /></td>
+      <td><input class="cell-input" type="text" data-field="leadName" value="${escapeHtml(s.leadName || "")}" /></td>
+      <td><input class="cell-input" type="text" data-field="email" value="${escapeHtml(s.email || "")}" /></td>
+      <td><select class="cell-select" data-field="bookingType">${BOOKING_TYPES.map(bt => `<option value="${bt}" ${s.bookingType === bt ? "selected" : ""}>${bt}</option>`).join("")}</select></td>
+      <td><select class="cell-select" data-field="leadSource">${LEAD_SOURCES.map(ls => `<option value="${ls}" ${s.leadSource === ls ? "selected" : ""}>${ls}</option>`).join("")}</select></td>
+      <td><input class="cell-input" type="date" data-field="appointmentDate" value="${escapeHtml(s.appointmentDate || "")}" /></td>
+      <td style="white-space:nowrap;"><button type="button" class="small-btn primary" data-todo="${s.id}">To-Do</button> <button type="button" class="small-btn danger-soft" data-del-set="${s.id}">Del</button></td>
+    </tr>
+  `;
+}
 function renderSets() {
   const q = setFilters.q.trim().toLowerCase();
   const filtered = setsData.filter(s => {
     if (setFilters.bookingType !== "All" && s.bookingType !== setFilters.bookingType) return false;
     if (setFilters.leadSource !== "All" && s.leadSource !== setFilters.leadSource) return false;
-    if (setFilters.result !== "All" && (s.result || "No result yet") !== setFilters.result) return false;
+    if (setFilters.result !== "All" && normalizeResult(s.result) !== setFilters.result) return false;
     if (q && !(s.leadName || "").toLowerCase().includes(q) && !(s.email || "").toLowerCase().includes(q)) return false;
     return true;
   });
+
   document.getElementById("setTotalCount").textContent = String(setsData.length);
-  document.getElementById("setQualCount").textContent = String(setsData.filter(s => s.result === "Showed").length);
-  document.getElementById("setBadCount").textContent = String(setsData.filter(s => s.result === "No Show").length);
-  document.getElementById("setPendingCount").textContent = String(setsData.filter(s => !s.result || s.result === "No result yet").length);
-  const tbody = document.getElementById("setsTbody");
-  if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">No sets match your current filters. Add one above or import a CSV.</td></tr>`; return; }
-  tbody.innerHTML = filtered.map(s => {
-    const resVal = RESULTS.includes(s.result) ? s.result : "No result yet";
-    return `<tr data-id="${s.id}"><td><div class="status-cell">${statusDotHtml(resVal)}<select class="cell-select ${resultClass(resVal)}" data-field="result">${RESULTS.map(r => `<option value="${r}" ${resVal === r ? "selected" : ""}>${r}</option>`).join("")}</select></div></td><td><input class="cell-input" type="date" data-field="bookingDate" value="${escapeHtml(s.bookingDate || "")}" /></td><td><input class="cell-input" type="text" data-field="leadName" value="${escapeHtml(s.leadName || "")}" /></td><td><input class="cell-input" type="text" data-field="email" value="${escapeHtml(s.email || "")}" /></td><td><select class="cell-select" data-field="bookingType">${BOOKING_TYPES.map(bt => `<option value="${bt}" ${s.bookingType === bt ? "selected" : ""}>${bt}</option>`).join("")}</select></td><td><select class="cell-select" data-field="leadSource">${LEAD_SOURCES.map(ls => `<option value="${ls}" ${s.leadSource === ls ? "selected" : ""}>${ls}</option>`).join("")}</select></td><td><input class="cell-input" type="date" data-field="appointmentDate" value="${escapeHtml(s.appointmentDate || "")}" /></td><td style="white-space:nowrap;"><button type="button" class="small-btn primary" data-todo="${s.id}">To-Do</button> <button type="button" class="small-btn danger-soft" data-del-set="${s.id}">Del</button></td></tr>`;
-  }).join("");
+  document.getElementById("setQualCount").textContent = String(setsData.filter(s => isShowedStatus(s.result)).length);
+  document.getElementById("setBadCount").textContent = String(setsData.filter(s => {
+    const n = normalizeResult(s.result);
+    return n === "Missed by us" || n === "No results yet";
+  }).length);
+  document.getElementById("setPendingCount").textContent = String(setsData.filter(s => normalizeResult(s.result) === "Rescheduled").length);
+
+  const todayKey = todayIsoDate();
+  const upcoming = [], today = [], passed = [];
+
+  for (const s of filtered) {
+    const targetDate = (s.appointmentDate || s.bookingDate || todayKey).trim();
+    if (targetDate > todayKey) upcoming.push(s);
+    else if (targetDate === todayKey) today.push(s);
+    else passed.push(s);
+  }
+
+  const paintTbody = (tbodyId, countId, list, emptyMsg) => {
+    const tbody = document.getElementById(tbodyId);
+    const countEl = document.getElementById(countId);
+    if (countEl) countEl.textContent = String(list.length);
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:16px;">${emptyMsg}</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(setRowHtml).join("");
+  };
+
+  paintTbody("setsUpcomingTbody", "countUpcoming", upcoming, "No upcoming sets.");
+  paintTbody("setsTodayTbody", "countToday", today, "No sets happening today.");
+  paintTbody("setsPassedTbody", "countPassed", passed, "No passed sets yet.");
 }
-function wireFilterGroup(containerId, key) { const el = document.getElementById(containerId); el.addEventListener("click", e => { const btn = e.target.closest(".chip-btn"); if (!btn) return; el.querySelectorAll(".chip-btn").forEach(b => b.classList.toggle("active", b === btn)); setFilters[key] = btn.dataset.val; renderSets(); }); }
+
+function wireFilterGroup(containerId, key) {
+  const el = document.getElementById(containerId);
+  el.addEventListener("click", e => {
+    const btn = e.target.closest(".chip-btn");
+    if (!btn) return;
+    el.querySelectorAll(".chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+    setFilters[key] = btn.dataset.val;
+    renderSets();
+  });
+}
 wireFilterGroup("filterBookingType", "bookingType");
 wireFilterGroup("filterLeadSource", "leadSource");
 wireFilterGroup("filterResult", "result");
+
 document.getElementById("setSearch").addEventListener("input", e => { setFilters.q = e.target.value; renderSets(); });
-document.getElementById("setAddForm").addEventListener("submit", e => { e.preventDefault(); const leadName = document.getElementById("newLeadName").value.trim(); if (!leadName) return; setsData.unshift({ id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6), bookingDate: document.getElementById("newBookingDate").value || todayIsoDate(), leadName, email: document.getElementById("newLeadEmail").value.trim(), bookingType: document.getElementById("newBookingType").value, leadSource: document.getElementById("newLeadSource").value, result: document.getElementById("newResult").value, appointmentDate: document.getElementById("newApptDate").value || "" }); saveSets(); document.getElementById("newLeadName").value = ""; document.getElementById("newLeadEmail").value = ""; renderSets(); });
-document.getElementById("setsTbody").addEventListener("change", e => { const ctrl = e.target.closest("[data-field]"); if (!ctrl) return; const row = ctrl.closest("tr"); const item = setsData.find(s => s.id === row.dataset.id); if (!item) return; item[ctrl.dataset.field] = ctrl.value; saveSets(); renderSets(); });
-document.getElementById("setsTbody").addEventListener("click", e => { const delBtn = e.target.closest("[data-del-set]"); if (delBtn) { setsData = setsData.filter(s => s.id !== delBtn.dataset.delSet); saveSets(); renderSets(); return; } const todoBtn = e.target.closest("[data-todo]"); if (todoBtn) { const s = setsData.find(x => x.id === todoBtn.dataset.todo); if (!s) return; cbContact.value = s.leadName || ""; cbContactInfo.value = s.email || ""; cbNote.value = `${s.leadSource} · ${s.bookingType} · ${s.result || "No result yet"}`; switchTab("callbacks"); cbContact.focus(); } });
+document.getElementById("setAddForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const leadName = document.getElementById("newLeadName").value.trim();
+  if (!leadName) return;
+  setsData.unshift({
+    id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
+    bookingDate: document.getElementById("newBookingDate").value || todayIsoDate(),
+    leadName,
+    email: document.getElementById("newLeadEmail").value.trim(),
+    bookingType: document.getElementById("newBookingType").value,
+    leadSource: document.getElementById("newLeadSource").value,
+    result: normalizeResult(document.getElementById("newResult").value),
+    appointmentDate: document.getElementById("newApptDate").value || ""
+  });
+  saveSets();
+  document.getElementById("newLeadName").value = "";
+  document.getElementById("newLeadEmail").value = "";
+  renderSets();
+});
+
+function handleSetsChange(e) {
+  const ctrl = e.target.closest("[data-field]");
+  if (!ctrl) return;
+  const row = ctrl.closest("tr");
+  const item = setsData.find(s => s.id === row.dataset.id);
+  if (!item) return;
+  item[ctrl.dataset.field] = ctrl.dataset.field === "result" ? normalizeResult(ctrl.value) : ctrl.value;
+  saveSets();
+  renderSets();
+}
+function handleSetsClick(e) {
+  const delBtn = e.target.closest("[data-del-set]");
+  if (delBtn) { setsData = setsData.filter(s => s.id !== delBtn.dataset.delSet); saveSets(); renderSets(); return; }
+  const todoBtn = e.target.closest("[data-todo]");
+  if (todoBtn) {
+    const s = setsData.find(x => x.id === todoBtn.dataset.todo);
+    if (!s) return;
+    cbContact.value = s.leadName || "";
+    cbContactInfo.value = s.email || "";
+    cbNote.value = `${s.leadSource} · ${s.bookingType} · ${normalizeResult(s.result)}`;
+    switchTab("callbacks");
+    cbContact.focus();
+  }
+}
+for (const id of ["setsUpcomingTbody", "setsTodayTbody", "setsPassedTbody"]) {
+  const el = document.getElementById(id);
+  el.addEventListener("change", handleSetsChange);
+  el.addEventListener("click", handleSetsClick);
+}
+
 function csvEscape(v) { const str = String(v ?? ""); return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str; }
-document.getElementById("exportCsvBtn").addEventListener("click", () => { const headers = ["Status","Booking Date","Lead Name","Email","Booking Type","Lead Source","Appointment Date"]; const lines = [headers.map(csvEscape).join(",")]; for (const s of setsData) lines.push([s.result || "No result yet", s.bookingDate, s.leadName, s.email, s.bookingType, s.leadSource, s.appointmentDate].map(csvEscape).join(",")); const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `set-tracker-${todayIsoDate()}.csv`; a.click(); URL.revokeObjectURL(url); });
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  const headers = ["Status","Booking Date","Lead Name","Email","Booking Type","Lead Source","Appointment Date"];
+  const lines = [headers.map(csvEscape).join(",")];
+  for (const s of setsData) lines.push([normalizeResult(s.result), s.bookingDate, s.leadName, s.email, s.bookingType, s.leadSource, s.appointmentDate].map(csvEscape).join(","));
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `set-tracker-${todayIsoDate()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
 const importCsvInput = document.getElementById("importCsvInput");
 document.getElementById("importCsvBtn").addEventListener("click", () => importCsvInput.click());
-importCsvInput.addEventListener("change", async () => { const file = importCsvInput.files?.[0]; if (!file) return; const text = await file.text(); const rows = text.split(/\r?\n/).filter(Boolean); if (!rows.length) return; const startIdx = /booking\s*date|status/i.test(rows[0]) ? 1 : 0; for (let i = startIdx; i < rows.length; i++) { const cols = rows[i].split(",").map(c => c.trim().replace(/^"|"$/g, "")); const hasStatusFirst = RESULTS.includes(cols[0]); const status = hasStatusFirst ? cols[0] : (RESULTS.includes(cols[5]) ? cols[5] : "No result yet"); const bookingDate = hasStatusFirst ? cols[1] : cols[0]; const leadName = hasStatusFirst ? cols[2] : cols[1]; const email = hasStatusFirst ? cols[3] : cols[2]; const bookingType = hasStatusFirst ? cols[4] : cols[3]; const leadSource = hasStatusFirst ? cols[5] : cols[4]; const apptDate = hasStatusFirst ? cols[6] : cols[6]; if (!leadName) continue; setsData.unshift({ id: String(Date.now() + i) + "-" + Math.random().toString(36).slice(2, 5), result: status, bookingDate: bookingDate || todayIsoDate(), leadName, email: email || "", bookingType: BOOKING_TYPES.includes(bookingType) ? bookingType : "Manual Booking", leadSource: LEAD_SOURCES.includes(leadSource) ? leadSource : "HIKE", appointmentDate: apptDate || "" }); } saveSets(); renderSets(); importCsvInput.value = ""; });
+importCsvInput.addEventListener("change", async () => {
+  const file = importCsvInput.files?.[0];
+  if (!file) return;
+  const text = await file.text();
+  const rows = text.split(/\r?\n/).filter(Boolean);
+  if (!rows.length) return;
+  const startIdx = /booking\s*date|status/i.test(rows[0]) ? 1 : 0;
+  for (let i = startIdx; i < rows.length; i++) {
+    const cols = rows[i].split(",").map(c => c.trim().replace(/^"|"$/g, ""));
+    const hasStatusFirst = RESULTS.some(r => r.toLowerCase() === (cols[0] || "").toLowerCase()) || /no result/i.test(cols[0] || "");
+    const status = hasStatusFirst ? normalizeResult(cols[0]) : normalizeResult(cols[5]);
+    const bookingDate = hasStatusFirst ? cols[1] : cols[0];
+    const leadName = hasStatusFirst ? cols[2] : cols[1];
+    const email = hasStatusFirst ? cols[3] : cols[2];
+    const bookingType = hasStatusFirst ? cols[4] : cols[3];
+    const leadSource = hasStatusFirst ? cols[5] : cols[4];
+    const apptDate = hasStatusFirst ? cols[6] : cols[6];
+    if (!leadName) continue;
+    setsData.unshift({
+      id: String(Date.now() + i) + "-" + Math.random().toString(36).slice(2, 5),
+      result: status,
+      bookingDate: bookingDate || todayIsoDate(),
+      leadName,
+      email: email || "",
+      bookingType: BOOKING_TYPES.includes(bookingType) ? bookingType : "Manual Booking",
+      leadSource: LEAD_SOURCES.includes(leadSource) ? leadSource : "HIKE",
+      appointmentDate: apptDate || ""
+    });
+  }
+  saveSets();
+  renderSets();
+  importCsvInput.value = "";
+});
 
 (() => {
   const skyStars = document.querySelector(".sky-stars");
