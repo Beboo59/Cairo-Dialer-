@@ -3,8 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0b1018" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Cairo Dialer" />
 <title>Cairo Dialer — Zone Picker, Callbacks &amp; Sets</title>
+<link rel="manifest" href="./Manifest.json" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='16' fill='%230c2233' stroke='%231d6f96' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2338bdf8' stroke-width='4.5'/%3E%3Cpath d='M32 22v10l7 5' fill='none' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='0' y='0' width='64' height='64' rx='16' fill='%230c2233'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2338bdf8' stroke-width='4.5'/%3E%3Cpath d='M32 22v10l7 5' fill='none' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <style>
   :root {
     --bg: #0b1018;
@@ -668,6 +674,23 @@
 </div>
 
 <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    const swCode = `
+      self.addEventListener("install", e => self.skipWaiting());
+      self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+      self.addEventListener("fetch", event => {
+        if (event.request.mode === "navigate") {
+          event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+        }
+      });
+    `;
+    const blob = new Blob([swCode], { type: "application/javascript" });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
+  });
+}
+
 const navBtns = document.querySelectorAll(".nav-btn");
 const views = {
   zones: document.getElementById("view-zones"),
