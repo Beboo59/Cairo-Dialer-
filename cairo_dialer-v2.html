@@ -427,12 +427,12 @@
       <div class="summary">
         <div class="card"><div class="k">Selected Cairo Time</div><div class="v" id="clockLabel">08:00 AM</div></div>
         <div class="card"><div class="k">Open Right Now</div><div class="v" id="openCount">0 zones</div></div>
-        <div class="card">
+       <div class="card">
           <div class="k">Best Zones to Dial Right Now</div>
-          <div class="v" id="bestZones">—</div>
-          <div class="sub" id="bestZonesSub" style="font-size:0.78rem;margin-top:4px;">Prime local hours (9 AM–5 PM)</div>
+          <div id="bestZonesList" style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:0.9rem;font-weight:700;line-height:1.35;">—</div>
+          <div class="sub" id="bestZonesSub" style="font-size:0.75rem;margin-top:6px;">Open zones only · Peak 4–5:30 PM &amp; 10–11:30 AM</div>
         </div>
-      </div>
+        </div>
 
       <div class="section-title" id="secOpen">Open Now</div>
       <div class="grid" id="gridOpen"></div>
@@ -796,7 +796,7 @@ function zoneCardHtml(z) {
     </div>
   `;
 }
-function getLocalHourForCairoMinutes(cairoMins, iana) {   const now = new Date();   const cairoOffset = getZoneOffsetMinutes("Africa/Cairo", now);   const targetOffset = getZoneOffsetMinutes(iana, now);   const localMins = ((cairoMins - cairoOffset + targetOffset) % 1440 + 1440) % 1440;   return Math.floor(localMins / 60); }  function scoreDialWindow(localHour) {   if (localHour >= 9 && localHour < 17) return { score: 100, tag: "Prime" };   if ((localHour >= 8 && localHour < 9) || (localHour >= 17 && localHour < 19)) return { score: 65, tag: "Good" };   if ((localHour >= 7 && localHour < 8) || (localHour >= 19 && localHour < 20)) return { score: 20, tag: "Edge" };   return { score: -120, tag: "Off-hrs" }; }  function renderBestZonesCard(nowMin) {   const bestEl = document.getElementById("bestZones");   const subEl = document.getElementById("bestZonesSub");   if (!bestEl || !subEl) return;    const ranked = PICKER_ZONES.map(z => {     const localHour = getLocalHourForCairoMinutes(nowMin, z.iana);     const win = scoreDialWindow(localHour);     const isOpen = (z.abbr === "IST" && nowMin >= 270) || (z.abbr !== "IST" && nowMin >= z.startMin);     return {       abbr: z.abbr,       localTime: getLocalTimeForCairoMinutes(nowMin, z.iana),       score: win.score + (isOpen ? 10 : 0),       tag: win.tag     };   }).sort((a, b) => b.score - a.score);    const top = ranked.filter(r => r.score >= 20).slice(0, 3);   if (!top.length) {     bestEl.textContent = "Quiet hours";     subEl.textContent = "Most zones are outside 7 AM–8 PM local";     return;   }   bestEl.textContent = top.map(r => r.abbr).join(" · ");   subEl.textContent = top.map(r => `${r.abbr} ${r.localTime} (${r.tag})`).join(" • "); }  function renderZones() {
+function getLocalMinutesForCairoMinutes(cairoMins, iana) {   const now = new Date();   const cairoOffset = getZoneOffsetMinutes("Africa/Cairo", now);   const targetOffset = getZoneOffsetMinutes(iana, now);   return ((cairoMins - cairoOffset + targetOffset) % 1440 + 1440) % 1440; }  function scoreDialWindow(localMins) {   if ((localMins >= 16 * 60 && localMins <= 17 * 60 + 30) || (localMins >= 10 * 60 && localMins <= 11 * 60 + 30)) {     return { score: 120, tag: "Peak", safe: true };   }   if ((localMins >= 13 * 60 + 30 && localMins < 16 * 60) || (localMins >= 9 * 60 && localMins < 10 * 60)) {     return { score: 90, tag: "Post-Lunch", safe: true };   }   if ((localMins >= 8 * 60 && localMins < 9 * 60) || (localMins > 17 * 60 + 30 && localMins <= 18 * 60 + 30)) {     return { score: 55, tag: "Edge", safe: true };   }   if (localMins >= 12 * 60 && localMins < 13 * 60 + 30) {     return { score: 35, tag: "Lunch", safe: true };   }   return { score: -100, tag: "Off-hrs", safe: false }; }  function renderBestZonesCard(nowMin, openList) {   const listEl = document.getElementById("bestZonesList");   const subEl = document.getElementById("bestZonesSub");   if (!listEl || !subEl) return;    if (!openList || !openList.length) {     listEl.textContent = "No open zones";     subEl.textContent = "Waiting for next Cairo opening block";     return;   }    const ranked = openList     .map(z => {       const localMins = getLocalMinutesForCairoMinutes(nowMin, z.iana);       const win = scoreDialWindow(localMins);       return {         abbr: z.abbr,         localTime: z.localNow,         score: win.score,         tag: win.tag,         safe: win.safe       };     })     .filter(r => r.safe)     .sort((a, b) => b.score - a.score);    if (!ranked.length) {     listEl.textContent = "Quiet / Off-hours";     subEl.textContent = "Open zones are outside safe 8 AM–6:30 PM local";     return;   }    listEl.innerHTML = ranked     .map(r => `<div>${escapeHtml(r.abbr)} ${escapeHtml(r.localTime)} <span style="color:var(--muted);font-weight:600;">(${escapeHtml(r.tag)})</span></div>`)     .join("");   subEl.textContent = `Open & safe right now (${ranked.length} zone${ranked.length === 1 ? "" : "s"})`; }  function renderZones() {
   const [hh, mm] = (timeInput.value || "08:00").split(":").map(Number);
   const nowMin = (hh * 60 + mm) % 1440;
   const q = searchInput.value.trim().toLowerCase();
@@ -814,7 +814,7 @@ function getLocalHourForCairoMinutes(cairoMins, iana) {   const now = new Date()
     else waitList.push({ ...z, localNow, status: "wait", pill: z.startLabel, leftText: `${String(Math.floor(delta/60)).padStart(2,"0")} hours ${String(delta%60).padStart(2,"0")} mins left` });
   }
   document.getElementById("openCount").textContent = `${openList.length} zone${openList.length === 1 ? "" : "s"}`;
-  renderBestZonesCard(nowMin);
+  renderBestZonesCard(nowMin, openList);
 
   const paintCards = (elId, secId, list, forceShow) => {
     const grid = document.getElementById(elId), sec = document.getElementById(secId), show = forceShow || list.length > 0;
