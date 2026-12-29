@@ -1,3 +1,24 @@
+Here is the updated `cairo_dialer-v2.html` for [Cairo Dialer](https://beboo59.github.io/Cairo-Dialer-/cairo_dialer-v2.html) with all of those changes wired up:
+
+* **Fixed top-right dual clocks (stacked vertically across all tabs):** **EET — Cairo** and **ET — New York**, showing live `HH:MM:SS AM/PM` and `Day, Mon DD, YYYY` (matching the compact clock card in the reference image).
+
+
+* **Simpler, non-editable lead cards in Set Tracker** (grouped into **1. Upcoming**, **2. Happening Today**, and **3. Passed / Happened**):
+* **Status** badge/pill (with emoji)
+* **Booking Date**
+* **Info** (Lead Name + Email in one column)
+* Compact **Booking Type** & **Lead Source** bubbles
+* **Appointment** (Cairo time without `"Cairo time"`), and beneath it either:
+* If **today**: `XX:XX AM/PM · XXXh XXm left` (or `ago` if passed)
+* If **not today**: `29, Tue at XX:XX AM/PM`
+
+
+* Actions: **Edit** (opens full edit modal for status, lead name, email, booking date, booking type, lead source, and appointment date/time/timezone), **To-Do**, and **Del**.
+
+
+* **Section routing:** Anything other than `No results yet` goes to **3. Passed / Happened**; `No results yet` splits by appointment date into **1. Upcoming**, **2. Happening Today**, or **3. Passed / Happened**.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -89,6 +110,50 @@
       linear-gradient(180deg, rgba(6, 10, 18, 0.34) 0%, rgba(6, 10, 18, 0.48) 78%, rgba(4, 7, 12, 0.82) 100%);
   }
 
+  /* Fixed Top-Right Stacked Clocks */
+  .fixed-clocks {
+    position: fixed;
+    top: 12px;
+    right: 14px;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .mini-clock {
+    width: 148px;
+    background: rgba(12, 34, 38, 0.94);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    border-radius: 10px;
+    padding: 6px 9px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
+  }
+  .mini-clock-label {
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #99f6e4;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+  .mini-clock-time {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #34d399;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+    line-height: 1.15;
+  }
+  .mini-clock-date {
+    font-size: 0.6rem;
+    color: #cbd5e1;
+    margin-top: 1px;
+    line-height: 1.15;
+  }
+
   .app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
   .sidebar {
     width: 74px;
@@ -157,7 +222,12 @@
   .nav-badge.hidden { display: none; }
 
   .main { flex: 1; min-width: 0; }
-  .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 18px 56px; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 176px 56px 18px; }
+  @media (max-width: 820px) {
+    .wrap { padding: 148px 14px 56px; }
+    .fixed-clocks { flex-direction: row; top: 8px; right: 8px; }
+    .mini-clock { width: 132px; }
+  }
   .view { display: none; }
   .view.active { display: block; }
 
@@ -215,44 +285,13 @@
   .local-now { font-size: 0.82rem; color: var(--text); font-weight: 600; }
   .bottom-left { margin-top: 2px; font-size: 0.78rem; font-weight: 600; color: #7dd3fc; }
 
-  .wait-groups {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    align-items: start;
-  }
-  .wait-col {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
-  }
-  .wait-group {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-    min-width: 0;
-  }
-  .wait-group-header {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--accent);
-    letter-spacing: 0.04em;
-    margin-bottom: 8px;
-    padding-left: 2px;
-  }
-  .wait-group-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
+  .wait-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .wait-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .wait-group { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .wait-group-header { font-size: 0.8rem; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; margin-bottom: 8px; padding-left: 2px; }
+  .wait-group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .wait-group-grid.count-1 { grid-template-columns: minmax(0, 1fr); }
-  .wait-group-grid.count-3 > :last-child {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: calc(50% - 4px);
-  }
+  .wait-group-grid.count-3 > :last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 4px); }
   @media (max-width: 920px) {
     .wait-groups { grid-template-columns: 1fr; }
     .wait-group-grid { grid-template-columns: 1fr; }
@@ -332,31 +371,70 @@
   .chip-btn.active { background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.45); color: var(--accent); }
   .quick-add-bar { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; display: grid; grid-template-columns: repeat(7, minmax(110px, 1fr)) auto; gap: 8px; align-items: center; }
 
-  .sheet-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; margin-bottom: 8px; }
-  table.sets-table { width: 100%; min-width: 1080px; border-collapse: collapse; font-size: 0.86rem; }
-  .sets-table th { background: #12233d; color: #e2ecff; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); white-space: nowrap; }
-  .sets-table td { padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-  .sets-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
-  .status-cell { display: flex; align-items: center; gap: 7px; }
-  .cell-input, .cell-select { width: 100%; padding: 6px 8px !important; font-size: 0.83rem !important; border-radius: 7px !important; background: var(--panel-2) !important; }
   .appt-btn { width: 100%; text-align: left; padding: 6px 9px !important; font-size: 0.8rem !important; border-radius: 7px !important; background: var(--panel-2) !important; border: 1px solid rgba(56, 189, 248, 0.25) !important; color: var(--text) !important; white-space: nowrap; }
   .appt-btn:hover { border-color: var(--accent) !important; }
   .appt-sub { display: block; font-size: 0.7rem; color: var(--accent); font-weight: 600; }
-  .res-showed { border-color: rgba(34, 197, 94, 0.5) !important; color: #86efac !important; }
-  .res-warn { border-color: rgba(245, 158, 11, 0.5) !important; color: #fcd34d !important; }
-  .res-bad { border-color: rgba(239, 68, 68, 0.5) !important; color: #fca5a5 !important; }
-  .res-accent { border-color: rgba(56, 189, 248, 0.45) !important; color: #7dd3fc !important; }
 
-  .glow-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  /* Simple Non-Editable Set Rows */
+  .leads-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .lead-row {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 15px;
+    display: grid;
+    grid-template-columns: 165px 108px minmax(170px, 1.3fr) minmax(170px, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+  }
+  @media (max-width: 980px) {
+    .lead-row { grid-template-columns: 1fr 1fr; }
+    .lead-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  }
+  .lead-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+  .lead-status-pill.res-showed { border-color: rgba(34, 197, 94, 0.45); color: #86efac; background: var(--ok-soft); }
+  .lead-status-pill.res-warn { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; background: var(--soon-soft); }
+  .lead-status-pill.res-bad { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; background: var(--danger-soft); }
+  .lead-status-pill.res-accent { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; background: var(--accent-soft); }
+  .lead-booking-date { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+  .lead-info-name { font-weight: 700; font-size: 0.94rem; color: var(--text); }
+  .lead-info-email { font-size: 0.79rem; color: var(--muted); word-break: break-all; }
+  .lead-bubbles { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .mini-bubble {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.11);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    color: #bae6fd;
+  }
+  .lead-appt-main { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+  .lead-appt-sub { font-size: 0.76rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
+  .lead-appt-sub.past { color: #fca5a5; }
+  .lead-actions { display: flex; gap: 6px; align-items: center; }
+
+  .glow-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
   .glow-green { background: #22c55e; }
   .glow-amber { background: #f59e0b; }
   .glow-blue { background: #38bdf8; }
   .glow-red { background: #ef4444; }
   .glow-gray { background: #94a3b8; }
 
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 12, 0.72); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 12, 0.72); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 120; }
   .modal-backdrop.open { display: flex; }
-  .modal-card { width: 100%; max-width: 540px; background: var(--panel); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
+  .modal-card { width: 100%; max-width: 560px; background: var(--panel); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
   .modal-head { display: flex; justify-content: space-between; align-items: center; }
   .modal-head h2 { margin: 0; font-size: 1.08rem; }
   .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -377,6 +455,20 @@
   <div class="sky-band"></div>
   <div class="sky-stars"></div>
   <div class="sky-vignette"></div>
+</div>
+
+<!-- Fixed Top-Right Stacked Clocks -->
+<div class="fixed-clocks" aria-label="Live Cairo and New York Clocks">
+  <div class="mini-clock">
+    <div class="mini-clock-label">🕒 EET — Cairo</div>
+    <div class="mini-clock-time" id="topClockCairo">--:--:-- --</div>
+    <div class="mini-clock-date" id="topDateCairo">---, --- --, ----</div>
+  </div>
+  <div class="mini-clock">
+    <div class="mini-clock-label">🕒 ET — New York</div>
+    <div class="mini-clock-time" id="topClockEt">--:--:-- --</div>
+    <div class="mini-clock-date" id="topDateEt">---, --- --, ----</div>
+  </div>
 </div>
 
 <div class="app">
@@ -556,7 +648,7 @@
       <header>
         <div>
           <h1>Set Tracker</h1>
-          <div class="sub">Sections update strictly by Appointment Date (Cairo) · Booking Date defaults to today.</div>
+          <div class="sub">Add leads above; once created, rows are clean &amp; non-editable with Edit popup.</div>
         </div>
         <div class="controls">
           <input id="setSearch" type="search" placeholder="Search lead or email..." />
@@ -637,67 +729,19 @@
         <span>1. Upcoming</span>
         <span class="section-count" id="countUpcoming">0</span>
       </div>
-      <div class="sheet-wrap">
-        <table class="sets-table">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Booking Date</th>
-              <th>Lead Name</th>
-              <th>Email</th>
-              <th>Booking Type</th>
-              <th>Lead Source</th>
-              <th>Appointment</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="setsUpcomingTbody"></tbody>
-        </table>
-      </div>
+      <div class="leads-list" id="setsUpcomingList"></div>
 
       <div class="section-title">
         <span>2. Happening Today</span>
         <span class="section-count" id="countToday">0</span>
       </div>
-      <div class="sheet-wrap">
-        <table class="sets-table">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Booking Date</th>
-              <th>Lead Name</th>
-              <th>Email</th>
-              <th>Booking Type</th>
-              <th>Lead Source</th>
-              <th>Appointment</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="setsTodayTbody"></tbody>
-        </table>
-      </div>
+      <div class="leads-list" id="setsTodayList"></div>
 
       <div class="section-title">
         <span>3. Passed / Happened</span>
         <span class="section-count" id="countPassed">0</span>
       </div>
-      <div class="sheet-wrap">
-        <table class="sets-table">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Booking Date</th>
-              <th>Lead Name</th>
-              <th>Email</th>
-              <th>Booking Type</th>
-              <th>Lead Source</th>
-              <th>Appointment</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="setsPassedTbody"></tbody>
-        </table>
-      </div>
+      <div class="leads-list" id="setsPassedList"></div>
     </section>
   </div>
 </div>
@@ -745,7 +789,7 @@
   </div>
 </div>
 
-<!-- Appointment Date, Time & Timezone Modal (Callbacks style) -->
+<!-- Appointment Date, Time & Timezone Modal (for Quick Add) -->
 <div class="modal-backdrop" id="apptModal" aria-hidden="true">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="apptModalTitle">
     <div class="modal-head">
@@ -766,11 +810,72 @@
         <input id="apptTz" type="text" list="editTzDatalist" placeholder="EST" style="width:100%;margin-top:4px;" />
       </div>
     </div>
-    <div class="modal-preview" id="apptCairoPreview">Cairo (EET): —</div>
+    <div class="modal-preview" id="apptCairoPreview">Cairo (EET): Not set</div>
     <div class="modal-actions">
       <button type="button" class="small-btn danger-soft" id="apptClearBtn">Clear</button>
       <button type="button" class="small-btn" id="apptCancelBtn">Cancel</button>
       <button type="button" class="small-btn primary" id="apptSaveBtn">Save Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Lead Popup Modal -->
+<div class="modal-backdrop" id="leadEditModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="leadEditTitle">
+    <div class="modal-head">
+      <h2 id="leadEditTitle">Edit Lead</h2>
+      <button type="button" class="small-btn" id="leadEditCloseBtn">✕</button>
+    </div>
+    <div class="modal-grid-2">
+      <div>
+        <label for="leadEditName">Lead Name</label><br />
+        <input id="leadEditName" type="text" style="width:100%;margin-top:4px;" />
+      </div>
+      <div>
+        <label for="leadEditEmail">Email</label><br />
+        <input id="leadEditEmail" type="text" style="width:100%;margin-top:4px;" />
+      </div>
+    </div>
+    <div class="modal-grid-3">
+      <div>
+        <label for="leadEditStatus">Status</label><br />
+        <select id="leadEditStatus" style="width:100%;margin-top:4px;"></select>
+      </div>
+      <div>
+        <label for="leadEditBookingType">Booking Type</label><br />
+        <select id="leadEditBookingType" style="width:100%;margin-top:4px;"></select>
+      </div>
+      <div>
+        <label for="leadEditSource">Lead Source</label><br />
+        <select id="leadEditSource" style="width:100%;margin-top:4px;"></select>
+      </div>
+    </div>
+    <div class="modal-grid-3">
+      <div>
+        <label for="leadEditBookingDate">Booking Date</label><br />
+        <input id="leadEditBookingDate" type="date" style="width:100%;margin-top:4px;" />
+      </div>
+      <div>
+        <label for="leadEditApptDate">Appointment Date</label><br />
+        <input id="leadEditApptDate" type="date" style="width:100%;margin-top:4px;" />
+      </div>
+      <div>
+        <label for="leadEditApptTime">Appointment Time</label><br />
+        <input id="leadEditApptTime" type="time" style="width:100%;margin-top:4px;" />
+      </div>
+    </div>
+    <div class="modal-grid-2">
+      <div>
+        <label for="leadEditApptTz">Appointment Timezone</label><br />
+        <input id="leadEditApptTz" type="text" list="editTzDatalist" placeholder="EST" style="width:100%;margin-top:4px;" />
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <div class="modal-preview" id="leadEditCairoPreview" style="width:100%;">—</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="small-btn" id="leadEditCancelBtn">Cancel</button>
+      <button type="button" class="small-btn primary" id="leadEditSaveBtn">Save Lead</button>
     </div>
   </div>
 </div>
@@ -825,15 +930,6 @@ const ZONES = [
 ];
 const PICKER_ZONES = ZONES.filter(z => z.abbr !== "EET");
 
-const timeInput = document.getElementById("cairoTime");
-const filterMode = document.getElementById("filterMode");
-const searchInput = document.getElementById("searchLoc");
-const toggleAutoBtn = document.getElementById("toggleAuto");
-const useNowBtn = document.getElementById("useNow");
-
-let autoSync = true;
-let lastCairoStr = "";
-
 function format12h(mins) {
   mins = ((mins % 1440) + 1440) % 1440;
   const h24 = Math.floor(mins / 60);
@@ -866,6 +962,24 @@ function diffForward(fromMin, toMin) { return (toMin - fromMin + 1440) % 1440; }
 function getLiveCairoHHMM() {
   return new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
 }
+
+function updateFixedClocks() {
+  const now = new Date();
+  const fmtTime = tz => new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now);
+  const fmtDate = tz => new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(now);
+  document.getElementById("topClockCairo").textContent = fmtTime("Africa/Cairo");
+  document.getElementById("topDateCairo").textContent = fmtDate("Africa/Cairo");
+  document.getElementById("topClockEt").textContent = fmtTime("America/New_York");
+  document.getElementById("topDateEt").textContent = fmtDate("America/New_York");
+}
+
+const timeInput = document.getElementById("cairoTime");
+const filterMode = document.getElementById("filterMode");
+const searchInput = document.getElementById("searchLoc");
+const toggleAutoBtn = document.getElementById("toggleAuto");
+const useNowBtn = document.getElementById("useNow");
+let autoSync = true, lastCairoStr = "";
+
 function setAutoSyncState(enabled) {
   autoSync = enabled;
   toggleAutoBtn.setAttribute("aria-pressed", String(enabled));
@@ -901,46 +1015,23 @@ function getLocalMinutesForCairoMinutes(cairoMins, iana) {
   return ((cairoMins - cairoOffset + targetOffset) % 1440 + 1440) % 1440;
 }
 function scoreDialWindow(localMins) {
-  if ((localMins >= 16 * 60 && localMins <= 17 * 60 + 30) || (localMins >= 10 * 60 && localMins <= 11 * 60 + 30)) {
-    return { score: 120, tag: "Peak", safe: true };
-  }
-  if ((localMins >= 13 * 60 + 30 && localMins < 16 * 60) || (localMins >= 9 * 60 && localMins < 10 * 60)) {
-    return { score: 90, tag: "Post-Lunch", safe: true };
-  }
-  if ((localMins >= 8 * 60 && localMins < 9 * 60) || (localMins > 17 * 60 + 30 && localMins <= 18 * 60 + 30)) {
-    return { score: 55, tag: "Edge", safe: true };
-  }
-  if (localMins >= 12 * 60 && localMins < 13 * 60 + 30) {
-    return { score: 35, tag: "Lunch", safe: true };
-  }
+  if ((localMins >= 16 * 60 && localMins <= 17 * 60 + 30) || (localMins >= 10 * 60 && localMins <= 11 * 60 + 30)) return { score: 120, tag: "Peak", safe: true };
+  if ((localMins >= 13 * 60 + 30 && localMins < 16 * 60) || (localMins >= 9 * 60 && localMins < 10 * 60)) return { score: 90, tag: "Post-Lunch", safe: true };
+  if ((localMins >= 8 * 60 && localMins < 9 * 60) || (localMins > 17 * 60 + 30 && localMins <= 18 * 60 + 30)) return { score: 55, tag: "Edge", safe: true };
+  if (localMins >= 12 * 60 && localMins < 13 * 60 + 30) return { score: 35, tag: "Lunch", safe: true };
   return { score: -100, tag: "Off-hrs", safe: false };
 }
 function renderBestZonesCard(nowMin, openList) {
   const listEl = document.getElementById("bestZonesList");
   if (!listEl) return;
-
-  if (!openList || !openList.length) {
-    listEl.textContent = "No open zones";
-    return;
-  }
-
-  const ranked = openList
-    .map(z => {
-      const localMins = getLocalMinutesForCairoMinutes(nowMin, z.iana);
-      const win = scoreDialWindow(localMins);
-      return { abbr: z.abbr, localTime: z.localNow, score: win.score, tag: win.tag, safe: win.safe };
-    })
-    .filter(r => r.safe)
-    .sort((a, b) => b.score - a.score);
-
-  if (!ranked.length) {
-    listEl.textContent = "Quiet / Off-hours";
-    return;
-  }
-
-  listEl.innerHTML = ranked
-    .map(r => `<div>${escapeHtml(r.abbr)} ${escapeHtml(r.localTime)} <span style="color:var(--muted);font-weight:600;">(${escapeHtml(r.tag)})</span></div>`)
-    .join("");
+  if (!openList || !openList.length) { listEl.textContent = "No open zones"; return; }
+  const ranked = openList.map(z => {
+    const localMins = getLocalMinutesForCairoMinutes(nowMin, z.iana);
+    const win = scoreDialWindow(localMins);
+    return { abbr: z.abbr, localTime: z.localNow, score: win.score, tag: win.tag, safe: win.safe };
+  }).filter(r => r.safe).sort((a, b) => b.score - a.score);
+  if (!ranked.length) { listEl.textContent = "Quiet / Off-hours"; return; }
+  listEl.innerHTML = ranked.map(r => `<div>${escapeHtml(r.abbr)} ${escapeHtml(r.localTime)} <span style="color:var(--muted);font-weight:600;">(${escapeHtml(r.tag)})</span></div>`).join("");
 }
 function renderZones() {
   const [hh, mm] = (timeInput.value || "08:00").split(":").map(Number);
@@ -980,25 +1071,14 @@ function renderZones() {
     if (!grouped.has(z.startLabel)) grouped.set(z.startLabel, []);
     grouped.get(z.startLabel).push(z);
   }
-
   const leftCol = [], rightCol = [];
   let leftWeight = 0, rightWeight = 0;
-
   for (const [label, items] of grouped.entries()) {
     const countCls = items.length === 1 ? "count-1" : (items.length === 3 ? "count-3" : "");
-    const html = `
-      <div class="wait-group">
-        <div class="wait-group-header">${label} Cairo Time</div>
-        <div class="wait-group-grid ${countCls}">
-          ${items.map(zoneCardHtml).join("")}
-        </div>
-      </div>
-    `;
+    const html = `<div class="wait-group"><div class="wait-group-header">${label} Cairo Time</div><div class="wait-group-grid ${countCls}">${items.map(zoneCardHtml).join("")}</div></div>`;
     const weight = items.length === 3 ? 2.1 : (items.length === 1 ? 1 : 1.3);
-    if (leftWeight <= rightWeight) { leftCol.push(html); leftWeight += weight; }
-    else { rightCol.push(html); rightWeight += weight; }
+    if (leftWeight <= rightWeight) { leftCol.push(html); leftWeight += weight; } else { rightCol.push(html); rightWeight += weight; }
   }
-
   waitGroupsEl.innerHTML = `<div class="wait-col">${leftCol.join("")}</div><div class="wait-col">${rightCol.join("")}</div>`;
 }
 
@@ -1099,8 +1179,7 @@ tzSuggestions.addEventListener("click", e => { const b = e.target.closest("[data
 const SUPABASE_URL = 'https://adsxkvfzjmwyuatgoxeh.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFkc3hrdmZ6am13eXVhdGdveGVoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzI5NTIsImV4cCI6MjExNDEwODk1Mn0.fDJZvpTdMDhiT35yc33IwOPvif-3-djiC-hlxG8Of1k';
 const SYNC_ROW_ID = 'default';
-let hasPulledInitial = false;
-let isSyncingFromRemote = false;
+let hasPulledInitial = false, isSyncingFromRemote = false;
 
 async function pushDialerState() {
   if (!hasPulledInitial || isSyncingFromRemote) return;
@@ -1109,30 +1188,14 @@ async function pushDialerState() {
     const setsRaw = JSON.parse(localStorage.getItem("cairo_dialer_sets_v1") || "[]");
     await fetch(`${SUPABASE_URL}/rest/v1/dialer_state?on_conflict=id`, {
       method: "POST",
-      headers: {
-        "apikey": SUPABASE_KEY,
-        "Authorization": `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates,return=minimal"
-      },
-      body: JSON.stringify({
-        id: SYNC_ROW_ID,
-        callbacks: cbRaw,
-        sets: setsRaw,
-        updated_at: new Date().toISOString()
-      })
+      headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ id: SYNC_ROW_ID, callbacks: cbRaw, sets: setsRaw, updated_at: new Date().toISOString() })
     });
-  } catch (err) {
-    console.warn("Sync push skipped:", err);
-  }
+  } catch (err) { console.warn("Sync push skipped:", err); }
 }
-
 async function pullDialerState() {
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/dialer_state?id=eq.${SYNC_ROW_ID}&select=callbacks,sets`,
-      { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } }
-    );
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/dialer_state?id=eq.${SYNC_ROW_ID}&select=callbacks,sets`, { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } });
     if (!res.ok) return;
     const rows = await res.json();
     const row = rows && rows[0];
@@ -1144,12 +1207,8 @@ async function pullDialerState() {
     localStorage.setItem("cairo_dialer_sets_v1", JSON.stringify(setsData));
     renderCallbacks();
     renderSets();
-  } catch (err) {
-    console.warn("Sync pull skipped:", err);
-  } finally {
-    hasPulledInitial = true;
-    isSyncingFromRemote = false;
-  }
+  } catch (err) { console.warn("Sync pull skipped:", err); }
+  finally { hasPulledInitial = true; isSyncingFromRemote = false; }
 }
 
 const STORAGE_KEY = "cairo_dialer_callbacks_v4";
@@ -1347,30 +1406,34 @@ function isShowedStatus(res) {
   const n = normalizeResult(res);
   return n === "Showed" || n === "Showed Qualified" || n === "Showed Disqualified" || n === "Showed but no results yet";
 }
-function resultClass(res) { return STATUS_META[normalizeResult(res)]?.cls || ""; }
-function statusDotHtml(res) {
-  const n = normalizeResult(res);
-  const dot = STATUS_META[n]?.dot || "glow-gray";
-  return `<span class="glow-dot ${dot}" title="${escapeHtml(n)}"></span>`;
+
+function getCairoPartsFromAppt(apptObj) {
+  if (!apptObj || !apptObj.date) return null;
+  const [y, m, d] = apptObj.date.split("-").map(Number);
+  const [hh, mm] = (apptObj.time || "12:00").split(":").map(Number);
+  const zone = getZoneByAbbr(apptObj.tz || "EST");
+  const ampm = hh >= 12 ? "PM" : "AM";
+  const hour12 = hh % 12 === 0 ? 12 : hh % 12;
+  const cairoDate = convertProspectToCairoDate({ year: y, month: m - 1, day: d, hour12, minute: mm || 0, ampm, tzAbbr: zone.abbr });
+  const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).format(cairoDate);
+  const dayNum = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", day: "numeric" }).format(cairoDate);
+  const dowShort = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" }).format(cairoDate);
+  const time12 = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hour12: true }).format(cairoDate);
+  return { cairoEpochMs: cairoDate.getTime(), dayKey, dayNum, dowShort, time12 };
 }
+
 function formatApptSummary(appt) {
   if (!appt || !appt.date) return "Not set";
   const tz = getZoneByAbbr(appt.tz || "EST").abbr;
-  const timeStr = appt.time || "12:00";
-  const [hh, mm] = timeStr.split(":").map(Number);
+  const [hh, mm] = (appt.time || "12:00").split(":").map(Number);
   const ampm = hh >= 12 ? "PM" : "AM";
   const h12 = hh % 12 === 0 ? 12 : hh % 12;
   return `${appt.date} · ${String(h12).padStart(2,"0")}:${String(mm || 0).padStart(2,"0")} ${ampm} ${tz}`;
 }
 function computeCairoApptPreview(appt) {
-  if (!appt || !appt.date) return "Cairo (EET): Not set";
-  const [y, m, d] = appt.date.split("-").map(Number);
-  const [hh, mm] = (appt.time || "12:00").split(":").map(Number);
-  const zone = getZoneByAbbr(appt.tz || "EST");
-  const ampm = hh >= 12 ? "PM" : "AM";
-  const hour12 = hh % 12 === 0 ? 12 : hh % 12;
-  const cairoDate = convertProspectToCairoDate({ year: y, month: m - 1, day: d, hour12, minute: mm || 0, ampm, tzAbbr: zone.abbr });
-  return `Cairo (EET): ${formatDateTimeShort(cairoDate, "UTC")}`;
+  const p = getCairoPartsFromAppt(appt);
+  if (!p) return "Cairo: Not set";
+  return `Cairo: ${p.dayNum}, ${p.dowShort} at ${p.time12}`;
 }
 function updateNewApptButton() {
   const lbl = document.getElementById("newApptLabel");
@@ -1378,25 +1441,58 @@ function updateNewApptButton() {
   lbl.textContent = draftNewAppt?.date ? formatApptSummary(draftNewAppt) : "Not set";
 }
 
-function setRowHtml(s) {
+function leadRowHtml(s) {
   const resVal = normalizeResult(s.result);
+  const meta = STATUS_META[resVal] || STATUS_META["No results yet"];
   const apptObj = s.appointment || (s.appointmentDate ? { date: s.appointmentDate, time: "12:00", tz: "EST" } : null);
+  const cairoParts = getCairoPartsFromAppt(apptObj);
+  const todayKey = todayIsoDate();
+
+  let apptMain = "No appointment set";
+  let apptSub = "";
+  let isPastSub = false;
+
+  if (cairoParts) {
+    apptMain = `${cairoParts.dayNum}, ${cairoParts.dowShort} at ${cairoParts.time12}`;
+    if (cairoParts.dayKey === todayKey) {
+      const diffMin = Math.round((cairoParts.cairoEpochMs - Date.now()) / 60000);
+      if (diffMin >= 0) {
+        const h = Math.floor(diffMin / 60), m = diffMin % 60;
+        apptSub = `${cairoParts.time12} · ${h}h ${m}m left`;
+      } else {
+        const absMin = Math.abs(diffMin);
+        const h = Math.floor(absMin / 60), m = absMin % 60;
+        apptSub = `${cairoParts.time12} · ${h}h ${m}m ago`;
+        isPastSub = true;
+      }
+    } else {
+      apptSub = `${cairoParts.dayNum}, ${cairoParts.dowShort} at ${cairoParts.time12}`;
+      if (cairoParts.dayKey < todayKey) isPastSub = true;
+    }
+  }
+
   return `
-    <tr data-id="${s.id}">
-      <td><div class="status-cell">${statusDotHtml(resVal)}<select class="cell-select ${resultClass(resVal)}" data-field="result">${RESULTS.map(r => `<option value="${r}" ${resVal === r ? "selected" : ""}>${STATUS_META[r].emoji} ${r}</option>`).join("")}</select></div></td>
-      <td><input class="cell-input" type="date" data-field="bookingDate" value="${escapeHtml(s.bookingDate || "")}" /></td>
-      <td><input class="cell-input" type="text" data-field="leadName" value="${escapeHtml(s.leadName || "")}" /></td>
-      <td><input class="cell-input" type="text" data-field="email" value="${escapeHtml(s.email || "")}" /></td>
-      <td><select class="cell-select" data-field="bookingType">${BOOKING_TYPES.map(bt => `<option value="${bt}" ${s.bookingType === bt ? "selected" : ""}>${bt}</option>`).join("")}</select></td>
-      <td><select class="cell-select" data-field="leadSource">${LEAD_SOURCES.map(ls => `<option value="${ls}" ${s.leadSource === ls ? "selected" : ""}>${ls}</option>`).join("")}</select></td>
-      <td>
-        <button type="button" class="appt-btn" data-appt-edit="${s.id}">
-          ${escapeHtml(formatApptSummary(apptObj))}
-          <span class="appt-sub">${escapeHtml(computeCairoApptPreview(apptObj))}</span>
-        </button>
-      </td>
-      <td style="white-space:nowrap;"><button type="button" class="small-btn primary" data-todo="${s.id}">To-Do</button> <button type="button" class="small-btn danger-soft" data-del-set="${s.id}">Del</button></td>
-    </tr>
+    <div class="lead-row" data-id="${s.id}">
+      <span class="lead-status-pill ${meta.cls}"><span class="glow-dot ${meta.dot}"></span>${meta.emoji} ${escapeHtml(resVal)}</span>
+      <div class="lead-booking-date">${escapeHtml(s.bookingDate || "—")}</div>
+      <div>
+        <div class="lead-info-name">${escapeHtml(s.leadName || "")}</div>
+        <div class="lead-info-email">${escapeHtml(s.email || "No email")}</div>
+        <div class="lead-bubbles">
+          <span class="mini-bubble">${escapeHtml(s.bookingType || "Manual Booking")}</span>
+          <span class="mini-bubble">${escapeHtml(s.leadSource || "HIKE")}</span>
+        </div>
+      </div>
+      <div>
+        <div class="lead-appt-main">${escapeHtml(apptMain)}</div>
+        ${apptSub ? `<div class="lead-appt-sub ${isPastSub ? "past" : ""}">${escapeHtml(apptSub)}</div>` : ""}
+      </div>
+      <div class="lead-actions">
+        <button type="button" class="small-btn" data-lead-edit="${s.id}">Edit</button>
+        <button type="button" class="small-btn primary" data-todo="${s.id}">To-Do</button>
+        <button type="button" class="small-btn danger-soft" data-del-set="${s.id}">Del</button>
+      </div>
+    </div>
   `;
 }
 
@@ -1422,51 +1518,38 @@ function renderSets() {
   const upcoming = [], today = [], passed = [];
 
   for (const s of filtered) {
-    const apptDate = ((s.appointment && s.appointment.date) || s.appointmentDate || "").trim();
-    if (!apptDate) {
-      upcoming.push(s);
-    } else if (apptDate > todayKey) {
-      upcoming.push(s);
-    } else if (apptDate === todayKey) {
-      today.push(s);
-    } else {
+    if (normalizeResult(s.result) !== "No results yet") {
       passed.push(s);
+      continue;
     }
+    const apptObj = s.appointment || (s.appointmentDate ? { date: s.appointmentDate, time: "12:00", tz: "EST" } : null);
+    const cairoParts = getCairoPartsFromAppt(apptObj);
+    const apptDay = cairoParts ? cairoParts.dayKey : (s.appointmentDate || "");
+    if (!apptDay || apptDay > todayKey) upcoming.push(s);
+    else if (apptDay === todayKey) today.push(s);
+    else passed.push(s);
   }
 
-  const paintTbody = (tbodyId, countId, list, emptyMsg) => {
-    const tbody = document.getElementById(tbodyId);
-    const countEl = document.getElementById(countId);
-    if (countEl) countEl.textContent = String(list.length);
-    if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:16px;">${emptyMsg}</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = list.map(setRowHtml).join("");
+  const paintList = (listId, countId, list, emptyMsg) => {
+    const el = document.getElementById(listId);
+    const cEl = document.getElementById(countId);
+    if (cEl) cEl.textContent = String(list.length);
+    el.innerHTML = list.length ? list.map(leadRowHtml).join("") : `<div class="empty-box">${emptyMsg}</div>`;
   };
 
-  paintTbody("setsUpcomingTbody", "countUpcoming", upcoming, "No upcoming sets.");
-  paintTbody("setsTodayTbody", "countToday", today, "No sets happening today.");
-  paintTbody("setsPassedTbody", "countPassed", passed, "No passed sets yet.");
+  paintList("setsUpcomingList", "countUpcoming", upcoming, "No upcoming sets.");
+  paintList("setsTodayList", "countToday", today, "No sets happening today.");
+  paintList("setsPassedList", "countPassed", passed, "No passed sets yet.");
 }
 
-// Appointment Modal Logic
+// Quick-add Appointment Modal
 const apptModal = document.getElementById("apptModal");
 const apptDateInput = document.getElementById("apptDate");
 const apptTimeInput = document.getElementById("apptTime");
 const apptTzInput = document.getElementById("apptTz");
 const apptCairoPreview = document.getElementById("apptCairoPreview");
-let apptTargetSetId = null;
-
-function refreshApptPreview() {
-  apptCairoPreview.textContent = computeCairoApptPreview({
-    date: apptDateInput.value,
-    time: apptTimeInput.value,
-    tz: apptTzInput.value
-  });
-}
-function openApptModal(targetSetId, initialObj) {
-  apptTargetSetId = targetSetId;
+function refreshApptPreview() { apptCairoPreview.textContent = computeCairoApptPreview({ date: apptDateInput.value, time: apptTimeInput.value, tz: apptTzInput.value }); }
+function openApptModal(initialObj) {
   apptDateInput.value = initialObj?.date || todayIsoDate();
   apptTimeInput.value = initialObj?.time || "15:00";
   apptTzInput.value = initialObj?.tz || "EST";
@@ -1474,52 +1557,82 @@ function openApptModal(targetSetId, initialObj) {
   apptModal.classList.add("open");
   apptModal.setAttribute("aria-hidden", "false");
 }
-function closeApptModal() {
-  apptTargetSetId = null;
-  apptModal.classList.remove("open");
-  apptModal.setAttribute("aria-hidden", "true");
-}
-document.getElementById("newApptPickerBtn").addEventListener("click", () => openApptModal("__NEW__", draftNewAppt));
+function closeApptModal() { apptModal.classList.remove("open"); apptModal.setAttribute("aria-hidden", "true"); }
+document.getElementById("newApptPickerBtn").addEventListener("click", () => openApptModal(draftNewAppt));
 document.getElementById("apptCloseBtn").addEventListener("click", closeApptModal);
 document.getElementById("apptCancelBtn").addEventListener("click", closeApptModal);
 apptModal.addEventListener("click", e => { if (e.target === apptModal) closeApptModal(); });
 apptDateInput.addEventListener("input", refreshApptPreview);
 apptTimeInput.addEventListener("input", refreshApptPreview);
 apptTzInput.addEventListener("input", refreshApptPreview);
-document.getElementById("apptClearBtn").addEventListener("click", () => {
-  if (apptTargetSetId === "__NEW__") {
-    draftNewAppt = null;
-    updateNewApptButton();
-  } else if (apptTargetSetId) {
-    const item = setsData.find(s => s.id === apptTargetSetId);
-    if (item) {
-      item.appointment = null;
-      item.appointmentDate = "";
-      saveSets();
-      renderSets();
-    }
-  }
+document.getElementById("apptClearBtn").addEventListener("click", () => { draftNewAppt = null; updateNewApptButton(); closeApptModal(); });
+document.getElementById("apptSaveBtn").addEventListener("click", () => {
+  draftNewAppt = apptDateInput.value ? { date: apptDateInput.value, time: apptTimeInput.value || "12:00", tz: getZoneByAbbr(apptTzInput.value || "EST").abbr } : null;
+  updateNewApptButton();
   closeApptModal();
 });
-document.getElementById("apptSaveBtn").addEventListener("click", () => {
-  const val = {
-    date: apptDateInput.value || "",
-    time: apptTimeInput.value || "12:00",
-    tz: getZoneByAbbr(apptTzInput.value || "EST").abbr
-  };
-  if (apptTargetSetId === "__NEW__") {
-    draftNewAppt = val.date ? val : null;
-    updateNewApptButton();
-  } else if (apptTargetSetId) {
-    const item = setsData.find(s => s.id === apptTargetSetId);
-    if (item) {
-      item.appointment = val.date ? val : null;
-      item.appointmentDate = val.date || "";
-      saveSets();
-      renderSets();
-    }
-  }
-  closeApptModal();
+
+// Edit Lead Modal
+const leadEditModal = document.getElementById("leadEditModal");
+const leadEditName = document.getElementById("leadEditName");
+const leadEditEmail = document.getElementById("leadEditEmail");
+const leadEditStatus = document.getElementById("leadEditStatus");
+const leadEditBookingType = document.getElementById("leadEditBookingType");
+const leadEditSource = document.getElementById("leadEditSource");
+const leadEditBookingDate = document.getElementById("leadEditBookingDate");
+const leadEditApptDate = document.getElementById("leadEditApptDate");
+const leadEditApptTime = document.getElementById("leadEditApptTime");
+const leadEditApptTz = document.getElementById("leadEditApptTz");
+const leadEditCairoPreview = document.getElementById("leadEditCairoPreview");
+leadEditStatus.innerHTML = RESULTS.map(r => `<option value="${r}">${STATUS_META[r].emoji} ${r}</option>`).join("");
+leadEditBookingType.innerHTML = BOOKING_TYPES.map(bt => `<option value="${bt}">${bt}</option>`).join("");
+leadEditSource.innerHTML = LEAD_SOURCES.map(ls => `<option value="${ls}">${ls}</option>`).join("");
+let editingLeadId = null;
+
+function refreshLeadEditPreview() {
+  leadEditCairoPreview.textContent = computeCairoApptPreview({ date: leadEditApptDate.value, time: leadEditApptTime.value, tz: leadEditApptTz.value });
+}
+function openLeadEditModal(item) {
+  editingLeadId = item.id;
+  leadEditName.value = item.leadName || "";
+  leadEditEmail.value = item.email || "";
+  leadEditStatus.value = normalizeResult(item.result);
+  leadEditBookingType.value = BOOKING_TYPES.includes(item.bookingType) ? item.bookingType : "Manual Booking";
+  leadEditSource.value = LEAD_SOURCES.includes(item.leadSource) ? item.leadSource : "HIKE";
+  leadEditBookingDate.value = item.bookingDate || todayIsoDate();
+  const appt = item.appointment || (item.appointmentDate ? { date: item.appointmentDate, time: "15:00", tz: "EST" } : null);
+  leadEditApptDate.value = appt?.date || "";
+  leadEditApptTime.value = appt?.time || "15:00";
+  leadEditApptTz.value = appt?.tz || "EST";
+  refreshLeadEditPreview();
+  leadEditModal.classList.add("open");
+  leadEditModal.setAttribute("aria-hidden", "false");
+}
+function closeLeadEditModal() { editingLeadId = null; leadEditModal.classList.remove("open"); leadEditModal.setAttribute("aria-hidden", "true"); }
+document.getElementById("leadEditCloseBtn").addEventListener("click", closeLeadEditModal);
+document.getElementById("leadEditCancelBtn").addEventListener("click", closeLeadEditModal);
+leadEditModal.addEventListener("click", e => { if (e.target === leadEditModal) closeLeadEditModal(); });
+leadEditApptDate.addEventListener("input", refreshLeadEditPreview);
+leadEditApptTime.addEventListener("input", refreshLeadEditPreview);
+leadEditApptTz.addEventListener("input", refreshLeadEditPreview);
+document.getElementById("leadEditSaveBtn").addEventListener("click", () => {
+  if (!editingLeadId) return;
+  const item = setsData.find(s => s.id === editingLeadId);
+  if (!item) return;
+  const name = leadEditName.value.trim();
+  if (!name) return;
+  item.leadName = name;
+  item.email = leadEditEmail.value.trim();
+  item.result = normalizeResult(leadEditStatus.value);
+  item.bookingType = leadEditBookingType.value;
+  item.leadSource = leadEditSource.value;
+  item.bookingDate = leadEditBookingDate.value || todayIsoDate();
+  const apptDate = leadEditApptDate.value || "";
+  item.appointment = apptDate ? { date: apptDate, time: leadEditApptTime.value || "15:00", tz: getZoneByAbbr(leadEditApptTz.value || "EST").abbr } : null;
+  item.appointmentDate = apptDate;
+  saveSets();
+  renderSets();
+  closeLeadEditModal();
 });
 
 function wireFilterGroup(containerId, key) {
@@ -1560,25 +1673,9 @@ document.getElementById("setAddForm").addEventListener("submit", e => {
   renderSets();
 });
 
-function handleSetsChange(e) {
-  const ctrl = e.target.closest("[data-field]");
-  if (!ctrl) return;
-  const row = ctrl.closest("tr");
-  const item = setsData.find(s => s.id === row.dataset.id);
-  if (!item) return;
-  item[ctrl.dataset.field] = ctrl.dataset.field === "result" ? normalizeResult(ctrl.value) : ctrl.value;
-  saveSets();
-  renderSets();
-}
-function handleSetsClick(e) {
-  const apptBtn = e.target.closest("[data-appt-edit]");
-  if (apptBtn) {
-    const s = setsData.find(x => x.id === apptBtn.dataset.apptEdit);
-    if (!s) return;
-    const current = s.appointment || (s.appointmentDate ? { date: s.appointmentDate, time: "15:00", tz: "EST" } : null);
-    openApptModal(s.id, current);
-    return;
-  }
+function handleSetsListClick(e) {
+  const editBtn = e.target.closest("[data-lead-edit]");
+  if (editBtn) { const s = setsData.find(x => x.id === editBtn.dataset.leadEdit); if (s) openLeadEditModal(s); return; }
   const delBtn = e.target.closest("[data-del-set]");
   if (delBtn) { setsData = setsData.filter(s => s.id !== delBtn.dataset.delSet); saveSets(); renderSets(); return; }
   const todoBtn = e.target.closest("[data-todo]");
@@ -1592,10 +1689,8 @@ function handleSetsClick(e) {
     cbContact.focus();
   }
 }
-for (const id of ["setsUpcomingTbody", "setsTodayTbody", "setsPassedTbody"]) {
-  const el = document.getElementById(id);
-  el.addEventListener("change", handleSetsChange);
-  el.addEventListener("click", handleSetsClick);
+for (const id of ["setsUpcomingList", "setsTodayList", "setsPassedList"]) {
+  document.getElementById(id).addEventListener("click", handleSetsListClick);
 }
 
 function csvEscape(v) { const str = String(v ?? ""); return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str; }
@@ -1689,6 +1784,7 @@ syncTimeInputsFromState();
 tzSearch.value = pickerState.tzAbbr;
 tzMatchHint.textContent = `Selected: ${getZoneByAbbr(pickerState.tzAbbr).abbr} — ${getZoneByAbbr(pickerState.tzAbbr).locs.join(", ")}`;
 updatePickerPreview();
+updateFixedClocks();
 syncFromLiveCairo(true);
 renderCallbacks();
 renderSets();
@@ -1697,11 +1793,17 @@ pullDialerState();
 document.addEventListener("visibilitychange", () => {
   document.body.classList.toggle("paused-sky", document.hidden);
   if (!document.hidden) {
+    updateFixedClocks();
     if (autoSync) syncFromLiveCairo(true);
     pullDialerState();
   }
 });
-setInterval(() => { if (autoSync) syncFromLiveCairo(false); renderCallbacks(); }, 15000);
+setInterval(updateFixedClocks, 1000);
+setInterval(() => { if (autoSync) syncFromLiveCairo(false); renderCallbacks(); renderSets(); }, 15000);
 </script>
 </body>
 </html>
+
+```
+
+Commit this to [cairo_dialer-v2.html](https://github.com/Beboo59/Cairo-Dialer-/blob/main/cairo_dialer-v2.html), wait for [All workflows](https://github.com/Beboo59/Cairo-Dialer-/actions) to finish, and hard-refresh [Cairo Dialer](https://beboo59.github.io/Cairo-Dialer-/cairo_dialer-v2.html).
