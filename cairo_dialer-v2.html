@@ -1,24 +1,3 @@
-Here is the updated `cairo_dialer-v2.html` for [Cairo Dialer](https://beboo59.github.io/Cairo-Dialer-/cairo_dialer-v2.html) with all of those changes wired up:
-
-* **Fixed top-right dual clocks (stacked vertically across all tabs):** **EET — Cairo** and **ET — New York**, showing live `HH:MM:SS AM/PM` and `Day, Mon DD, YYYY` (matching the compact clock card in the reference image).
-
-
-* **Simpler, non-editable lead cards in Set Tracker** (grouped into **1. Upcoming**, **2. Happening Today**, and **3. Passed / Happened**):
-* **Status** badge/pill (with emoji)
-* **Booking Date**
-* **Info** (Lead Name + Email in one column)
-* Compact **Booking Type** & **Lead Source** bubbles
-* **Appointment** (Cairo time without `"Cairo time"`), and beneath it either:
-* If **today**: `XX:XX AM/PM · XXXh XXm left` (or `ago` if passed)
-* If **not today**: `29, Tue at XX:XX AM/PM`
-
-
-* Actions: **Edit** (opens full edit modal for status, lead name, email, booking date, booking type, lead source, and appointment date/time/timezone), **To-Do**, and **Del**.
-
-
-* **Section routing:** Anything other than `No results yet` goes to **3. Passed / Happened**; `No results yet` splits by appointment date into **1. Upcoming**, **2. Happening Today**, or **3. Passed / Happened**.
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -544,7 +523,7 @@ Here is the updated `cairo_dialer-v2.html` for [Cairo Dialer](https://beboo59.gi
       <div class="wait-groups" id="groupsWait"></div>
 
       <div class="note">
-        <strong>Note:</strong> Uses the Cairo start times from your earlier list (including your DST/regional notes). Always double-check the live clock badge on the contact thread if a lead's country or timezone tag looks off.
+        <strong>Note:</strong> Uses each zone's Cairo start time and wrap-around open window (including DST/regional notes). Always double-check the live clock badge on the contact thread if a lead's country or timezone tag looks off.
       </div>
     </section>
 
@@ -911,22 +890,22 @@ function switchTab(tab) {
 navBtns.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
 const ZONES = [
-  { abbr: "EET",  fullName: "Eastern European Time (Cairo)",    startMin: 0,          startLabel: "12:00 AM", locs: ["Cairo"], iana: "Africa/Cairo" },
-  { abbr: "IST",  fullName: "India Standard Time",              startMin: 4*60 + 30,  startLabel: "04:30 AM", locs: ["Calcutta"], iana: "Asia/Kolkata" },
-  { abbr: "GMT",  fullName: "Greenwich Mean Time",              startMin: 10*60,      startLabel: "10:00 AM", locs: ["London"], iana: "Europe/London" },
-  { abbr: "NST",  fullName: "Newfoundland Standard Time",       startMin: 13*60 + 30, startLabel: "01:30 PM", locs: ["St. John's"], iana: "America/St_Johns" },
-  { abbr: "AST",  fullName: "Atlantic Standard Time",           startMin: 14*60,      startLabel: "02:00 PM", locs: ["Halifax"], iana: "America/Halifax" },
-  { abbr: "AWST", fullName: "Australian Western Standard Time", startMin: 14*60,      startLabel: "02:00 PM", locs: ["Perth"], iana: "Australia/Perth" },
-  { abbr: "MYT",  fullName: "Malaysia Time",                    startMin: 14*60,      startLabel: "02:00 PM", locs: ["Kuching"], iana: "Asia/Kuching" },
-  { abbr: "EST",  fullName: "Eastern Standard Time",            startMin: 15*60,      startLabel: "03:00 PM", locs: ["Toronto", "New York"], iana: "America/Toronto" },
-  { abbr: "CST",  fullName: "Central Standard Time",            startMin: 16*60,      startLabel: "04:00 PM", locs: ["Chicago", "Manitoba", "Winnipeg", "Regina"], iana: "America/Chicago" },
-  { abbr: "MST",  fullName: "Mountain Standard Time",           startMin: 17*60,      startLabel: "05:00 PM", locs: ["Denver", "Phoenix", "Edmonton"], iana: "America/Denver" },
-  { abbr: "PST",  fullName: "Pacific Standard Time",            startMin: 18*60,      startLabel: "06:00 PM", locs: ["Vancouver", "Los Angeles"], iana: "America/Vancouver" },
-  { abbr: "AKST", fullName: "Alaska Standard Time",             startMin: 18*60,      startLabel: "06:00 PM", locs: ["Anchorage"], iana: "America/Anchorage" },
-  { abbr: "HST",  fullName: "Hawaii-Aleutian Standard Time",    startMin: 21*60,      startLabel: "09:00 PM", locs: ["Honolulu"], iana: "Pacific/Honolulu" },
-  { abbr: "ACDT", fullName: "Australian Central Daylight Time", startMin: 22*60 + 30, startLabel: "10:30 PM", locs: ["Adelaide"], iana: "Australia/Adelaide" },
-  { abbr: "AEDT", fullName: "Australian Eastern Daylight Time", startMin: 23*60,      startLabel: "11:00 PM", locs: ["Sydney"], iana: "Australia/Sydney" },
-  { abbr: "AEST", fullName: "Australian Eastern Standard Time", startMin: 23*60,      startLabel: "11:00 PM", locs: ["Brisbane"], iana: "Australia/Brisbane" }
+  { abbr: "EET",  fullName: "Eastern European Time (Cairo)",    startMin: 0,          startLabel: "12:00 AM", durationMin: 1440, locs: ["Cairo"], iana: "Africa/Cairo" },
+  { abbr: "IST",  fullName: "India Standard Time",              startMin: 4*60 + 30,  startLabel: "04:30 AM", durationMin: 720,  locs: ["Calcutta"], iana: "Asia/Kolkata" },
+  { abbr: "GMT",  fullName: "Greenwich Mean Time",              startMin: 10*60,      startLabel: "10:00 AM", durationMin: 720,  locs: ["London"], iana: "Europe/London" },
+  { abbr: "NST",  fullName: "Newfoundland Standard Time",       startMin: 13*60 + 30, startLabel: "01:30 PM", durationMin: 720,  locs: ["St. John's"], iana: "America/St_Johns" },
+  { abbr: "AST",  fullName: "Atlantic Standard Time",           startMin: 14*60,      startLabel: "02:00 PM", durationMin: 720,  locs: ["Halifax"], iana: "America/Halifax" },
+  { abbr: "AWST", fullName: "Australian Western Standard Time", startMin: 14*60,      startLabel: "02:00 PM", durationMin: 720,  locs: ["Perth"], iana: "Australia/Perth" },
+  { abbr: "MYT",  fullName: "Malaysia Time",                    startMin: 14*60,      startLabel: "02:00 PM", durationMin: 720,  locs: ["Kuching"], iana: "Asia/Kuching" },
+  { abbr: "EST",  fullName: "Eastern Standard Time",            startMin: 15*60,      startLabel: "03:00 PM", durationMin: 720,  locs: ["Toronto", "New York"], iana: "America/Toronto" },
+  { abbr: "CST",  fullName: "Central Standard Time",            startMin: 16*60,      startLabel: "04:00 PM", durationMin: 720,  locs: ["Chicago", "Manitoba", "Winnipeg", "Regina"], iana: "America/Chicago" },
+  { abbr: "MST",  fullName: "Mountain Standard Time",           startMin: 17*60,      startLabel: "05:00 PM", durationMin: 720,  locs: ["Denver", "Phoenix", "Edmonton"], iana: "America/Denver" },
+  { abbr: "PST",  fullName: "Pacific Standard Time",            startMin: 18*60,      startLabel: "06:00 PM", durationMin: 720,  locs: ["Vancouver", "Los Angeles"], iana: "America/Vancouver" },
+  { abbr: "AKST", fullName: "Alaska Standard Time",             startMin: 18*60,      startLabel: "06:00 PM", durationMin: 720,  locs: ["Anchorage"], iana: "America/Anchorage" },
+  { abbr: "HST",  fullName: "Hawaii-Aleutian Standard Time",    startMin: 21*60,      startLabel: "09:00 PM", durationMin: 720,  locs: ["Honolulu"], iana: "Pacific/Honolulu" },
+  { abbr: "ACDT", fullName: "Australian Central Daylight Time", startMin: 22*60 + 30, startLabel: "10:30 PM", durationMin: 720,  locs: ["Adelaide"], iana: "Australia/Adelaide" },
+  { abbr: "AEDT", fullName: "Australian Eastern Daylight Time", startMin: 23*60,      startLabel: "11:00 PM", durationMin: 720,  locs: ["Sydney"], iana: "Australia/Sydney" },
+  { abbr: "AEST", fullName: "Australian Eastern Standard Time", startMin: 23*60,      startLabel: "11:00 PM", durationMin: 720,  locs: ["Brisbane"], iana: "Australia/Brisbane" }
 ];
 const PICKER_ZONES = ZONES.filter(z => z.abbr !== "EET");
 
@@ -959,6 +938,12 @@ function formatDuration(mins) {
   return `${String(h).padStart(2, "0")} hours ${String(m).padStart(2, "0")} minutes`;
 }
 function diffForward(fromMin, toMin) { return (toMin - fromMin + 1440) % 1440; }
+function isZoneOpenAtCairoMinutes(zone, nowMin) {
+  if (zone.abbr === "EET") return true;
+  const durationMin = zone.durationMin ?? 720;
+  const elapsed = (nowMin - zone.startMin + 1440) % 1440;
+  return elapsed < durationMin;
+}
 function getLiveCairoHHMM() {
   return new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
 }
@@ -1043,7 +1028,7 @@ function renderZones() {
   const matches = PICKER_ZONES.filter(z => !q || z.abbr.toLowerCase().includes(q) || z.fullName.toLowerCase().includes(q) || z.locs.some(l => l.toLowerCase().includes(q)) || z.iana.toLowerCase().includes(q));
   const openList = [], soonList = [], waitList = [];
   for (const z of matches) {
-    const isOpen = (z.abbr === "IST" && nowMin >= 270) || (z.abbr !== "IST" && nowMin >= z.startMin);
+    const isOpen = isZoneOpenAtCairoMinutes(z, nowMin);
     const delta = diffForward(nowMin, z.startMin);
     const localNow = getLocalTimeForCairoMinutes(nowMin, z.iana);
     if (isOpen) openList.push({ ...z, localNow, status: "open", pill: "OPEN", leftText: "" });
@@ -1803,7 +1788,3 @@ setInterval(() => { if (autoSync) syncFromLiveCairo(false); renderCallbacks(); r
 </script>
 </body>
 </html>
-
-```
-
-Commit this to [cairo_dialer-v2.html](https://github.com/Beboo59/Cairo-Dialer-/blob/main/cairo_dialer-v2.html), wait for [All workflows](https://github.com/Beboo59/Cairo-Dialer-/actions) to finish, and hard-refresh [Cairo Dialer](https://beboo59.github.io/Cairo-Dialer-/cairo_dialer-v2.html).
