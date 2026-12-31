@@ -244,7 +244,7 @@
   #view-callbacks .summary, #view-sets .summary { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   @media (max-width: 820px) { .summary { grid-template-columns: 1fr; } }
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-  .card-best-scroll { max-height: 220px; overflow: auto; padding-right: 4px; }
+  .card-best-scroll { max-height: none; overflow: visible; padding-right: 0; }
   .best-zone-line { white-space: nowrap; }
   .copy-loc { cursor: pointer; border-radius: 4px; transition: background-color 0.15s ease, color 0.15s ease; }
   .copy-loc:hover { background: rgba(56, 189, 248, 0.14); color: var(--text); }
@@ -985,16 +985,21 @@ function syncFromLiveCairo(forceRender = false) {
     renderZones();
   }
 }
+function renderLocsHtml(locs) {
+  return (locs || []).map(loc => (
+    `<span class="copy-loc" data-copy="${escapeHtml(loc)}">${escapeHtml(loc)}</span>`
+  )).join(" · ");
+}
+
 function zoneCardHtml(z) {
   const bottomLeft = z.leftText ? `<div class="bottom-left">${z.leftText}</div>` : "";
-  const locText = z.locs.join(" · ");
   return `
     <div class="zone-card ${z.status}">
       <div class="top-row">
         <div class="zone-title"><span class="abbr">${z.abbr}</span><span class="full-name">— ${z.fullName}</span></div>
         <div class="pill-row"><span class="pill ${z.status}">${z.pill}</span></div>
       </div>
-      <div class="locs"><span class="copy-loc" data-copy="${escapeHtml(locText)}">${escapeHtml(locText)}</span></div>
+      <div class="locs">${renderLocsHtml(z.locs)}</div>
       <div class="local-now">Now there: ${z.localNow}</div>
       ${bottomLeft}
     </div>
@@ -1020,11 +1025,11 @@ function renderBestZonesCard(nowMin, openList) {
   const ranked = openList.map(z => {
     const localMins = getLocalMinutesForCairoMinutes(nowMin, z.iana);
     const win = scoreDialWindow(localMins);
-    return { abbr: z.abbr, locs: z.locs.join(" · "), localTime: z.localNow, score: win.score, tag: win.tag, safe: win.safe };
+    return { abbr: z.abbr, locs: z.locs, localTime: z.localNow, score: win.score, tag: win.tag, safe: win.safe };
   }).filter(r => r.safe).sort((a, b) => b.score - a.score);
   if (!ranked.length) { listEl.textContent = "Quiet / Off-hours"; return; }
   listEl.innerHTML = ranked.map(r => (
-    `<div class="best-zone-line"><strong>${escapeHtml(r.abbr)}</strong> <span class="copy-loc" data-copy="${escapeHtml(r.locs)}" style="color:var(--muted);font-weight:600;">(${escapeHtml(r.locs)})</span> ${escapeHtml(r.localTime)} <span style="color:var(--accent);font-weight:600;">(${escapeHtml(r.tag)})</span></div>`
+    `<div class="best-zone-line"><strong>${escapeHtml(r.abbr)}</strong> <span style="color:var(--muted);font-weight:600;">(${renderLocsHtml(r.locs)})</span> ${escapeHtml(r.localTime)} <span style="color:var(--accent);font-weight:600;">(${escapeHtml(r.tag)})</span></div>`
   )).join("");
 }
 function copyTextSilently(text) {
