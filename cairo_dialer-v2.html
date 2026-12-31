@@ -240,8 +240,9 @@
   button.primary { background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.35); color: var(--accent); }
   button.live-on { background: var(--ok-soft); border-color: rgba(34, 197, 94, 0.4); color: var(--ok); }
   button.danger-soft { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
-  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; align-items: start; }
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .card-best-scroll { max-height: 220px; overflow-y: auto; padding-right: 4px; }
   .card .k { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
   .card .v { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
   .section-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 20px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; justify-content: space-between; }
@@ -509,7 +510,7 @@
         <div class="card"><div class="k">Open Right Now</div><div class="v" id="openCount">0 zones</div></div>
         <div class="card">
           <div class="k">Best Zones to Dial Right Now</div>
-          <div id="bestZonesList" style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:0.9rem;font-weight:700;line-height:1.35;">—</div>
+          <div id="bestZonesList" class="card-best-scroll" style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:0.9rem;font-weight:700;line-height:1.35;">—</div>
         </div>
       </div>
 
@@ -1013,10 +1014,12 @@ function renderBestZonesCard(nowMin, openList) {
   const ranked = openList.map(z => {
     const localMins = getLocalMinutesForCairoMinutes(nowMin, z.iana);
     const win = scoreDialWindow(localMins);
-    return { abbr: z.abbr, localTime: z.localNow, score: win.score, tag: win.tag, safe: win.safe };
+    return { abbr: z.abbr, locs: z.locs.join(" · "), localTime: z.localNow, score: win.score, tag: win.tag, safe: win.safe };
   }).filter(r => r.safe).sort((a, b) => b.score - a.score);
   if (!ranked.length) { listEl.textContent = "Quiet / Off-hours"; return; }
-  listEl.innerHTML = ranked.map(r => `<div>${escapeHtml(r.abbr)} ${escapeHtml(r.localTime)} <span style="color:var(--muted);font-weight:600;">(${escapeHtml(r.tag)})</span></div>`).join("");
+  listEl.innerHTML = ranked.map(r => (
+    `<div><strong>${escapeHtml(r.abbr)}</strong> <span style="color:var(--muted);font-weight:600;">(${escapeHtml(r.locs)})</span> ${escapeHtml(r.localTime)} <span style="color:var(--accent);font-weight:600;">(${escapeHtml(r.tag)})</span></div>`
+  )).join("");
 }
 function renderZones() {
   const [hh, mm] = (timeInput.value || "08:00").split(":").map(Number);
