@@ -350,6 +350,28 @@
   .todo-title { font-weight: 700; font-size: 0.98rem; word-break: break-word; }
   .todo-contact-inline { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
   .todo-times-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin-top: 8px; }
+  .cb-tz-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #7dd3fc;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .cb-cairo-line {
+    margin-top: 7px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
   .cb-tag { padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
   .cb-tag.cairo { background: var(--ok-soft); color: var(--ok); }
   .cb-tag.due { background: var(--danger-soft); color: #fca5a5; }
@@ -1328,24 +1350,43 @@ function renderCallbacks() {
   cbBadge.textContent = String(missed.length || active.length);
   cbBadge.classList.toggle("hidden", allUncompleted.length === 0);
 
+  const formatCairoCallbackLine = (epochMs) => {
+    const d = new Date(epochMs || Date.now());
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "UTC",
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
+    }).formatToParts(d);
+    const get = type => parts.find(p => p.type === type)?.value || "";
+    const weekday = get("weekday");
+    const day = get("day");
+    const month = get("month");
+    const hour = get("hour");
+    const minute = get("minute");
+    const dayPeriod = get("dayPeriod");
+    const timePart = minute === "00" ? `${hour} ${dayPeriod}` : `${hour}:${minute} ${dayPeriod}`;
+    return `${weekday} - ${day} - ${month} - ${timePart}`;
+  };
+
   const renderRows = (list, isDoneSection) => list.map(c => {
     const st = getCallbackStatus(c);
-    const cairoText = formatDateTimeShort(new Date(c.cairoEpochMs), "UTC");
-    const tagCls = isDoneSection ? "" : (st.isMissed ? "due" : st.cls);
-    const tagText = isDoneSection ? `Prospect (${escapeHtml(c.tzAbbr)}): ${escapeHtml(c.prospectLabel)}` : `Prospect (${escapeHtml(c.tzAbbr)}): ${escapeHtml(c.prospectLabel)} · ${st.label}`;
+    const cairoLine = formatCairoCallbackLine(c.cairoEpochMs);
+    const tzBox = `<span class="cb-tz-box">${escapeHtml(c.tzAbbr || "EST")}</span>`;
     return `
       <div class="todo-item ${isDoneSection ? "done" : (st.isMissed ? "due" : st.cls)}">
         <div class="todo-left">
           <input class="todo-check" type="checkbox" data-id="${c.id}" ${isDoneSection ? "checked" : ""} />
           <div class="todo-body">
             <div class="todo-header-line">
+              ${tzBox}
               <span class="todo-title">${escapeHtml(c.title)}</span>
               ${c.contactInfo ? `<span class="todo-contact-inline">· ${escapeHtml(c.contactInfo)}</span>` : ""}
             </div>
-            <div class="todo-times-stack">
-              <span class="cb-tag ${tagCls}">${tagText}</span>
-              <span class="cb-tag cairo">Cairo (EET): ${cairoText}</span>
-            </div>
+            <div class="cb-cairo-line">${escapeHtml(cairoLine)}</div>
             ${c.note ? `<div class="todo-note-box">📝 ${escapeHtml(c.note)}</div>` : ""}
           </div>
         </div>
