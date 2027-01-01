@@ -652,7 +652,10 @@
         </div>
       </form>
 
-      <div class="section-title">Active Callbacks</div>
+      <div class="section-title">Today's Callbacks</div>
+      <div class="todo-list" id="cbTodayList"></div>
+
+      <div class="section-title">Upcoming Callbacks</div>
       <div class="todo-list" id="cbActiveList"></div>
 
       <div class="section-title">Missed</div>
@@ -1314,6 +1317,7 @@ const cbForm = document.getElementById("cbForm");
 const cbContact = document.getElementById("cbContact");
 const cbContactInfo = document.getElementById("cbContactInfo");
 const cbNote = document.getElementById("cbNote");
+const cbTodayList = document.getElementById("cbTodayList");
 const cbActiveList = document.getElementById("cbActiveList");
 const cbMissedList = document.getElementById("cbMissedList");
 const cbDoneList = document.getElementById("cbDoneList");
@@ -1326,7 +1330,10 @@ const notifiedIds = new Set();
 function loadCallbacks() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; } }
 function saveCallbacks() { localStorage.setItem(STORAGE_KEY, JSON.stringify(callbacks)); pushDialerState(); }
 function escapeHtml(str) { return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function getCairoDayKey(epochMs) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(epochMs)); }
+function getZoneDayKey(epochMs, tzAbbr) {
+  const iana = tzAbbr ? getZoneByAbbr(tzAbbr).iana : "Africa/Cairo";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: iana, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(epochMs));
+}
 function getCallbackStatus(item) {
   const cairoMs = item.cairoEpochMs || Date.now();
   const diffMin = Math.round((cairoMs - Date.now()) / 60000);
@@ -1335,19 +1342,30 @@ function getCallbackStatus(item) {
   const h = Math.floor(diffMin / 60), m = diffMin % 60;
   return { cls: "", label: h > 0 ? `In ${h}h ${m}m` : `In ${m}m`, isMissed: false };
 }
+function isCallbackTodayInItsZone(item, nowMs = Date.now()) {
+  const cbMs = item.cairoEpochMs || nowMs;
+  const zoneKey = getZoneDayKey(nowMs, item.tzAbbr);
+  const cbKey = getZoneDayKey(cbMs, item.tzAbbr);
+  return cbKey === zoneKey && cbMs > nowMs;
+}
 function renderCallbacks() {
-  const todayCairoKey = getCairoDayKey(Date.now());
+  const nowMs = Date.now();
   const allUncompleted = callbacks.filter(c => !c.done);
-  const missed = allUncompleted.filter(c => getCallbackStatus(c).isMissed).sort((a, b) => (a.cairoEpochMs || 0) - (b.cairoEpochMs || 0));
-  const active = allUncompleted.filter(c => !getCallbackStatus(c).isMissed).sort((a, b) => (a.cairoEpochMs || 0) - (b.cairoEpochMs || 0));
-  const todayCount = allUncompleted.filter(c => getCairoDayKey(c.cairoEpochMs || Date.now()) === todayCairoKey).length;
+  const missed = allUncompleted
+    .filter(c => getCallbackStatus(c).isMissed)
+    .sort((a, b) => (a.cairoEpochMs || 0) - (b.cairoEpochMs || 0));
+  const notMissed = allUncompleted
+    .filter(c => !getCallbackStatus(c).isMissed)
+    .sort((a, b) => (a.cairoEpochMs || 0) - (b.cairoEpochMs || 0));
+  const todayCallbacks = notMissed.filter(c => isCallbackTodayInItsZone(c, nowMs));
+  const upcomingCallbacks = notMissed.filter(c => !isCallbackTodayInItsZone(c, nowMs));
   const done = callbacks.filter(c => c.done);
 
-  document.getElementById("cbActiveCount").textContent = String(active.length);
-  document.getElementById("cbTodayCount").textContent = String(todayCount);
+  document.getElementById("cbActiveCount").textContent = String(notMissed.length);
+  document.getElementById("cbTodayCount").textContent = String(todayCallbacks.length);
   document.getElementById("cbMissedCount").textContent = String(missed.length);
   document.getElementById("cbDoneCount").textContent = String(done.length);
-  cbBadge.textContent = String(missed.length || active.length);
+  cbBadge.textContent = String(missed.length || notMissed.length);
   cbBadge.classList.toggle("hidden", allUncompleted.length === 0);
 
   const formatCairoCallbackLine = (epochMs) => {
@@ -1398,7 +1416,8 @@ function renderCallbacks() {
     `;
   }).join("");
 
-  cbActiveList.innerHTML = active.length ? renderRows(active, false) : `<div class="empty-box">No active callbacks right now. Add one above so you never miss it.</div>`;
+  cbTodayList.innerHTML = todayCallbacks.length ? renderRows(todayCallbacks, false) : `<div class="empty-box">No callbacks left for today in their timezones.</div>`;
+  cbActiveList.innerHTML = upcomingCallbacks.length ? renderRows(upcomingCallbacks, false) : `<div class="empty-box">No upcoming callbacks scheduled after today.</div>`;
   cbMissedList.innerHTML = missed.length ? renderRows(missed, false) : `<div class="empty-box">No missed callbacks.</div>`;
   cbDoneList.innerHTML = done.length ? renderRows(done, true) : `<div class="empty-box">Completed callbacks stay here until you delete them.</div>`;
 
@@ -1481,6 +1500,7 @@ function handleListClick(e) {
     renderCallbacks();
   }
 }
+cbTodayList.addEventListener("click", handleListClick);
 cbActiveList.addEventListener("click", handleListClick);
 cbMissedList.addEventListener("click", handleListClick);
 cbDoneList.addEventListener("click", handleListClick);
