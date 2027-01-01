@@ -1474,12 +1474,17 @@ function handleListClick(e) {
   const editBtn = e.target.closest("[data-edit]");
   if (editBtn) { const item = callbacks.find(c => c.id === editBtn.dataset.edit); if (item) openEditModal(item); return; }
   const delBtn = e.target.closest("[data-del]");
-  if (delBtn) { callbacks = callbacks.filter(c => c.id !== delBtn.dataset.del); saveCallbacks(); renderCallbacks(); }
+  if (delBtn) {
+    if (!confirm("are you sure u wanna delete?")) return;
+    callbacks = callbacks.filter(c => c.id !== delBtn.dataset.del);
+    saveCallbacks();
+    renderCallbacks();
+  }
 }
 cbActiveList.addEventListener("click", handleListClick);
 cbMissedList.addEventListener("click", handleListClick);
 cbDoneList.addEventListener("click", handleListClick);
-clearDoneBtn.addEventListener("click", () => { callbacks = callbacks.filter(c => !c.done); saveCallbacks(); renderCallbacks(); });
+clearDoneBtn.addEventListener("click", () => {   if (!confirm("are you sure u wanna delete?")) return;   callbacks = callbacks.filter(c => !c.done);   saveCallbacks();   renderCallbacks(); });
 notifyBtn.addEventListener("click", async () => { if (!("Notification" in window)) return; const perm = await Notification.requestPermission(); notifyBtn.textContent = perm === "granted" ? "Alerts: ON" : "Enable Alerts"; });
 
 const SETS_KEY = "cairo_dialer_sets_v1";
@@ -1791,8 +1796,14 @@ document.getElementById("setAddForm").addEventListener("submit", e => {
 function handleSetsListClick(e) {
   const editBtn = e.target.closest("[data-lead-edit]");
   if (editBtn) { const s = setsData.find(x => x.id === editBtn.dataset.leadEdit); if (s) openLeadEditModal(s); return; }
-  const delBtn = e.target.closest("[data-del-set]");
-  if (delBtn) { setsData = setsData.filter(s => s.id !== delBtn.dataset.delSet); saveSets(); renderSets(); return; }
+ const delBtn = e.target.closest("[data-del-set]");
+  if (delBtn) {
+    if (!confirm("are you sure u wanna delete?")) return;
+    setsData = setsData.filter(s => s.id !== delBtn.dataset.delSet);
+    saveSets();
+    renderSets();
+    return;
+  }
   const todoBtn = e.target.closest("[data-todo]");
   if (todoBtn) {
     const s = setsData.find(x => x.id === todoBtn.dataset.todo);
